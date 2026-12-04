@@ -1643,6 +1643,186 @@
     .fig-equip { margin: 8px 0 0; font-size: 13px; color: var(--rp-muted); }
     .fig-equip strong { color: var(--rp-text); }
     .fig-equip-diff { color: #E8B04B; }
+    /* ---------- Alimentación (sección propia) ---------- */
+    .nutri-page { display: grid; gap: 12px; }
+    .nutri-title h2 { margin: 0; font-size: 22px; font-weight: 800; color: var(--rp-text); letter-spacing: -0.01em; }
+    .nutri-title p { margin: 2px 0 0; font-size: 13px; color: var(--rp-muted); }
+    .nutri-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; }
+    .nutri-tabs::-webkit-scrollbar { display: none; }
+    .nutri-tabs button { flex: 0 0 auto; display: inline-flex; gap: 6px; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rp-line); background: var(--rp-surface); color: var(--rp-muted); font-weight: 700; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+    .nutri-tabs button.is-on { background: var(--rp-accent); border-color: var(--rp-accent); color: var(--rp-ink, #0A0A0B); }
+    .nutri-card { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--rp-surface); border: 1px solid var(--rp-line); }
+    .nutri-flex { border-left: 3px solid var(--rp-accent); }
+    .nutri-flex b { color: var(--rp-text); font-size: 14.5px; }
+    .nutri-flex p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--rp-muted); }
+    .nutri-label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--rp-muted); }
+    .nutri-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--rp-muted); }
+    .nutri-help b, .nutri-note b, .nutri-list b, .nutri-result b, .nutri-supp b { color: var(--rp-text); }
+    .nutri-chips { display: grid; gap: 6px; }
+    .nutri-chips.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nutri-chips.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nutri-chip { min-height: 44px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-muted); font-weight: 700; font-size: 13px; cursor: pointer; line-height: 1.2; }
+    .nutri-chip.is-on { background: var(--rp-accent); border-color: var(--rp-accent); color: var(--rp-ink, #0A0A0B); }
+    .nutri-date-row { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; text-align: center; }
+    .nutri-date-row b { display: block; font-size: 16px; color: var(--rp-text); }
+    .nutri-date-row span { font-size: 12.5px; color: var(--rp-muted); }
+    .nutri-arrow { min-height: 44px; border-radius: 10px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-text); font-size: 22px; cursor: pointer; }
+    .nutri-change summary { font-size: 13px; }
+    .nutri-change .nutri-chips { margin-top: 8px; }
+    .nutri-macros { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 6px; }
+    .nutri-macros div { display: grid; justify-items: center; padding: 10px 4px; border-radius: 12px; background: var(--rp-well); border: 1px solid var(--rp-line); text-align: center; }
+    .nutri-macros span { font-size: 11px; color: var(--rp-muted); }
+    .nutri-macros b { font-size: 17px; color: var(--rp-text); font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .nutri-macros small { font-size: 10.5px; color: var(--rp-muted); }
+    .nutri-h { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--rp-text); }
+    .nutri-h-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .nutri-link { border: 0; background: transparent; color: var(--rp-accent); font-weight: 700; font-size: 13px; min-height: 40px; cursor: pointer; }
+    .nutri-plate-row { display: grid; gap: 12px; justify-items: center; }
+    .nutri-plate { width: 170px; height: 170px; }
+    .nutri-plate-mini { width: 34px; height: 34px; flex: 0 0 auto; }
+    .nutri-plate-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; width: 100%; }
+    .nutri-plate-legend li { display: grid; grid-template-columns: 12px 1fr; gap: 8px; align-items: start; font-size: 12px; color: var(--rp-muted); }
+    .nutri-plate-legend i { width: 12px; height: 12px; border-radius: 4px; margin-top: 2px; }
+    .nutri-plate-legend b { display: block; font-size: 13px; color: var(--rp-text); }
+    .nutri-hands { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .nutri-hands div { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: var(--rp-well); border: 1px solid var(--rp-line); text-align: center; }
+    .nutri-hands span { font-size: 20px; }
+    .nutri-hands b { font-size: 12.5px; color: var(--rp-text); line-height: 1.2; }
+    .nutri-hands small { font-size: 10.5px; color: var(--rp-muted); line-height: 1.2; }
+    .nutri-meals { display: grid; gap: 8px; }
+    .nutri-meal { padding: 10px 12px; border-radius: 12px; background: var(--rp-well); border: 1px solid var(--rp-line); }
+    .nutri-meal-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .nutri-meal-top b { color: var(--rp-text); font-size: 14.5px; }
+    .nutri-meal-top span { font-size: 11.5px; color: var(--rp-muted); white-space: nowrap; }
+    .nutri-dish { margin: 2px 0 0; font-size: 13px; color: var(--rp-accent); font-weight: 700; }
+    .nutri-meal ul, .nutri-list, .nutri-more ul, .nutri-note ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; display: grid; gap: 4px; font-size: 13px; line-height: 1.45; color: var(--rp-muted); }
+    .nutri-note { margin: 0; padding: 10px 12px; border-radius: 12px; border-left: 3px solid var(--rp-accent); background: var(--rp-well); font-size: 13px; line-height: 1.5; color: var(--rp-muted); }
+    .nutri-more { border: 1px solid var(--rp-line); border-radius: 12px; padding: 10px 12px; background: var(--rp-surface); }
+    .nutri-more summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--rp-text); min-height: 28px; }
+    .nutri-legal { margin: 4px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--rp-muted); opacity: .85; }
+    .nutri-empty { margin: 0; font-size: 14px; color: var(--rp-muted); }
+    .nutri-water-big { display: grid; justify-items: center; padding: 14px; border-radius: 14px; background: var(--rp-well); border: 1px solid var(--rp-line); }
+    .nutri-water-big b { font-size: 34px; color: var(--rp-text); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .nutri-water-big span { font-size: 12.5px; color: var(--rp-muted); text-align: center; }
+    .nutri-bar { height: 8px; border-radius: 99px; background: var(--rp-well); border: 1px solid var(--rp-line); overflow: hidden; }
+    .nutri-bar i { display: block; height: 100%; background: #38BDF8; border-radius: 99px; }
+    .nutri-glass-row { display: grid; grid-template-columns: 56px 1fr 86px; gap: 8px; align-items: center; }
+    .nutri-glass-btn { min-height: 52px; border-radius: 12px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-text); font-size: 20px; font-weight: 800; cursor: pointer; }
+    .nutri-glass-btn.is-add { background: #38BDF8; border-color: #38BDF8; color: #0A0A0B; font-size: 16px; }
+    .nutri-glass-count { display: grid; justify-items: center; color: var(--rp-muted); font-size: 13px; }
+    .nutri-glass-count b { font-size: 24px; color: var(--rp-text); }
+    .nutri-glass-count small { font-size: 11.5px; }
+    .nutri-form { display: grid; gap: 8px; }
+    .nutri-form.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nutri-form.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nutri-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--rp-muted); }
+    .nutri-form input { min-height: 46px; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-text); font-size: 16px; }
+    .nutri-result { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--rp-muted); }
+    .nutri-result:empty { display: none; }
+    .nutri-urine { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .nutri-urine span { display: grid; place-items: center; min-height: 40px; border-radius: 8px; font-size: 10.5px; font-weight: 700; color: #0A0A0B; text-align: center; padding: 2px; }
+    .nutri-range { position: relative; height: 12px; border-radius: 99px; background: var(--rp-well); border: 1px solid var(--rp-line); }
+    .nutri-range .band { position: absolute; top: 0; bottom: 0; background: rgba(34, 197, 94, .35); border-radius: 99px; }
+    .nutri-range .mark { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--rp-text); }
+    .nutri-tag { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; color: var(--rp-text); }
+    .nutri-tag.is-ok { background: rgba(34, 197, 94, .15); }
+    .nutri-tag.is-high { background: rgba(245, 158, 11, .15); }
+    .nutri-tag.is-low { background: rgba(56, 189, 248, .15); }
+    .nutri-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .nutri-hist li { display: grid; grid-template-columns: 1fr auto 70px 40px; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--rp-well); font-size: 13px; color: var(--rp-muted); }
+    .nutri-hist b { color: var(--rp-text); font-variant-numeric: tabular-nums; }
+    .nutri-del { min-height: 36px; border: 0; background: transparent; color: var(--rp-muted); cursor: pointer; }
+    .nutri-entry { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-muted); text-align: left; cursor: pointer; min-height: 52px; }
+    .nutri-entry-ico { font-size: 20px; }
+    .nutri-entry-txt { display: grid; font-size: 12.5px; }
+    .nutri-entry-txt b { font-size: 14px; color: var(--rp-text); }
+    #nutriCard:empty { display: none; }
+    /* Calendario alimentario */
+    .nutri-cal-head, .nutri-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .nutri-cal-head span { text-align: center; font-size: 11px; font-weight: 700; color: var(--rp-muted); }
+    .nutri-cal-day { position: relative; display: grid; justify-items: center; align-content: center; gap: 0; min-height: 48px; border-radius: 10px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-text); cursor: pointer; padding: 2px; }
+    .nutri-cal-day .d { font-size: 12px; font-weight: 700; line-height: 1.1; }
+    .nutri-cal-day .i { font-size: 15px; line-height: 1.2; }
+    .nutri-cal-day .f { position: absolute; top: 1px; right: 2px; font-size: 9px; }
+    .nutri-cal-day.is-today { outline: 2px solid var(--rp-accent); outline-offset: 1px; }
+    .nutri-cal-day.is-custom::after { content: ''; position: absolute; left: 4px; top: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--rp-accent); }
+    .nutri-cal-day.t-gym, .nutri-cal-legend .t-gym i { background: rgba(56, 189, 248, .14); }
+    .nutri-cal-day.t-club, .nutri-cal-legend .t-club i { background: rgba(34, 197, 94, .14); }
+    .nutri-cal-day.t-prepartido, .nutri-cal-legend .t-prepartido i { background: rgba(245, 158, 11, .14); }
+    .nutri-cal-day.t-partido, .nutri-cal-legend .t-partido i { background: rgba(239, 68, 68, .2); }
+    .nutri-cal-day.t-recuperacion, .nutri-cal-legend .t-recuperacion i { background: rgba(168, 85, 247, .16); }
+    .nutri-cal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--rp-muted); }
+    .nutri-cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .nutri-cal-legend i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--rp-line); background: var(--rp-well); }
+    .nutri-cal-legend i.f { display: none; }
+    .nutri-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .nutri-week button { display: grid; grid-template-columns: 48px 34px 1fr auto; gap: 10px; align-items: center; width: 100%; min-height: 52px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-muted); text-align: left; cursor: pointer; }
+    .nutri-week .wd { font-size: 13px; font-weight: 700; color: var(--rp-text); }
+    .nutri-week .wk { display: grid; font-size: 12px; }
+    .nutri-week .wk b { font-size: 13.5px; color: var(--rp-text); }
+    .nutri-wd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .nutri-wd .nutri-chip { padding: 4px 0; }
+    /* % de grasa */
+    .nutri-steps { display: grid; grid-auto-flow: column; gap: 4px; }
+    .nutri-steps i { height: 4px; border-radius: 4px; background: var(--rp-line); }
+    .nutri-steps i.is-on { background: var(--rp-accent); }
+    .nutri-ill-box { border-radius: 14px; background: #E8EEF4; padding: 8px; }
+    .nutri-ill { width: 100%; height: auto; display: block; max-height: 220px; }
+    .nutri-ill-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+    .nutri-ill-row div { display: grid; gap: 4px; padding: 6px; border-radius: 10px; background: #E8EEF4; }
+    .nutri-ill-row span { font-size: 10.5px; font-weight: 800; color: #0A0A0B; text-align: center; letter-spacing: .03em; text-transform: uppercase; }
+    .nutri-nav-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+    .nutri-nav-row .checkin-go { margin: 0; }
+    .nutri-btn-sec { min-height: 48px; border-radius: 12px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-text); font-weight: 700; font-size: 14px; cursor: pointer; padding: 0 14px; }
+    .nutri-formula { margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: var(--rp-well); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: var(--rp-text); line-height: 1.5; word-break: break-word; }
+    /* Suplementos */
+    .nutri-q { display: grid; gap: 6px; }
+    .nutri-q p { margin: 0; font-size: 13.5px; color: var(--rp-text); }
+    .nutri-supp { border-radius: 14px; border: 1px solid var(--rp-line); background: var(--rp-surface); padding: 0 12px; }
+    .nutri-supp summary { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; min-height: 54px; cursor: pointer; list-style: none; }
+    .nutri-supp summary::-webkit-details-marker { display: none; }
+    .nutri-supp .ico { font-size: 20px; }
+    .nutri-supp .nm { font-weight: 700; font-size: 14px; color: var(--rp-text); }
+    .nutri-supp .badge { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+    .nutri-supp.is-sug { border-color: var(--rp-accent); }
+    .nutri-supp.is-sug .badge { background: var(--rp-accent); color: var(--rp-ink, #0A0A0B); }
+    .nutri-supp.is-opt .badge { background: var(--rp-well); color: var(--rp-text); border: 1px solid var(--rp-line); }
+    .nutri-supp.is-no .badge { background: transparent; color: var(--rp-muted); border: 1px solid var(--rp-line); }
+    .nutri-supp.is-ban .badge { background: rgba(239, 68, 68, .18); color: #FCA5A5; }
+    .nutri-supp p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: var(--rp-muted); }
+    /* ---------- Menú lateral desplegable ---------- */
+    .side-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-left: -6px; border-radius: 12px; border: 1px solid var(--rp-line); background: transparent; color: var(--rp-text); cursor: pointer; flex: 0 0 auto; }
+    .side-btn svg { width: 22px; height: 22px; }
+    .side-backdrop { position: fixed; inset: 0; z-index: 88; background: rgba(0, 0, 0, .6); }
+    .side-backdrop[hidden] { display: none; }
+    .side-nav { position: fixed; top: 0; bottom: 0; left: 0; z-index: 89; width: min(290px, 84vw); display: flex; flex-direction: column; gap: 4px; padding: calc(14px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--rp-surface); border-right: 1px solid var(--rp-line); transform: translateX(-105%); transition: transform .22s ease; overflow-y: auto; }
+    .side-nav.is-open { transform: none; }
+    .side-head { display: grid; grid-template-columns: 40px 1fr 40px; gap: 10px; align-items: center; padding: 2px 4px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--rp-line); }
+    .side-head .brand-logo { width: 40px; height: 40px; }
+    .side-head b { display: block; font-size: 15px; color: var(--rp-text); font-weight: 800; }
+    .side-head span { display: block; font-size: 12px; color: var(--rp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-close { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--rp-line); background: transparent; color: var(--rp-muted); cursor: pointer; }
+    .side-group { margin: 12px 8px 4px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--rp-muted); }
+    .side-nav .side-item { display: grid !important; grid-template-columns: 22px 1fr; gap: 12px; align-items: center; width: 100%; min-height: 48px; padding: 0 12px !important; border-radius: 12px; border: 0; background: transparent; color: var(--rp-muted); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+    .side-nav .side-item svg { width: 22px; height: 22px; }
+    .side-nav .side-item span { font-size: 15px !important; letter-spacing: 0 !important; }
+    .side-nav .side-item:hover { background: var(--rp-well); color: var(--rp-text); }
+    .side-nav .side-item.is-active { background: var(--rp-well); color: var(--rp-text); box-shadow: inset 3px 0 0 var(--rp-accent); }
+    .side-nav .side-item.is-active svg { color: var(--rp-accent); }
+    .side-foot { margin-top: auto; padding: 12px 8px 0; font-size: 11.5px; color: var(--rp-muted); }
+    body .side-nav .side-item { position: relative; }
+    body .side-nav .side-item::before, body .side-nav .side-item::after { display: none !important; }
+    body.side-open { overflow: hidden; }
+    main.safe-bottom { padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)) !important; }
+    #toastBanner { bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)) !important; }
+    .rest-clock { bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+    .install-bubble { bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
+    @media (min-width: 1100px) {
+      .side-nav { transform: none; box-shadow: none; }
+      .side-backdrop, .side-close, .side-btn { display: none !important; }
+      body { padding-left: 290px; }
+      body.side-open { overflow: auto; }
+    }
     /* ---------- Logo en capas: cada color del logo se pinta con los colores del tema ---------- */
     .logo-mark .ll-main { -webkit-mask-image: url(data:image/png;base64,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); mask-image: url(data:image/png;base64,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); }
     .logo-mark .ll-accent { -webkit-mask-image: url(data:image/png;base64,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); mask-image: url(data:image/png;base64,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); }
@@ -1875,6 +2055,7 @@
       <div class="flex items-center justify-between gap-2">
         <!-- Brand & Dynamic Player Name/Position Badge -->
         <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" id="sideNavBtn" class="side-btn" onclick="toggleSideNav()" aria-label="Abrir menú" aria-controls="sideNav" aria-expanded="false"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg></button>
           <div id="headerBrandIcon" class="brand-logo logo-layers logo-mark" role="img" aria-label="Logo de Rugby Gym Pro"><i class="ll-silver"></i><i class="ll-main"></i><i class="ll-accent"></i></div>
           <div class="truncate">
             <div class="flex items-center gap-1.5">
@@ -2036,6 +2217,8 @@
     <!-- ==========================================
          MENÚ 3: CALENDARIO TRADICIONAL MENSUAL CONECTADO A LOS DATOS DEL JUGADOR
          ========================================== -->
+    <section id="tab-nutri" class="hidden"><div id="nutriBody" class="nutri-page"></div></section>
+
     <section id="tab-calendario" class="hidden space-y-3.5">
       <!-- KPI Summary Cards -->
       <div class="grid grid-cols-4 gap-2">
@@ -2125,6 +2308,7 @@
     <section id="tab-datos" class="hidden space-y-4">
       <!-- Tu cuenta: sesión y sincronización en la nube -->
       <div id="cloudCard" class="settings-card"></div>
+      <div id="nutriCard" class="settings-card"></div>
 
 
       <!-- 1. Puesto, Objetivos según Posición y Días de Entrenamiento -->
@@ -2563,6 +2747,8 @@
               <li><strong>Peso según tu lesión:</strong> el dolor que marcas en el chequeo de antes de entrenar baja el peso de los ejercicios que cargan esa zona: dolor leve (1-2) −10%, moderado (3-4) −30%, fuerte (5-6) −50%, crítico (7 o más) −70% o se reemplaza el ejercicio. Si el ejercicio apenas carga la zona, la rebaja es la mitad. En la tarjeta aparece 🩹 con el ajuste.</li>
               <li><strong>Tus datos ajustan el entrenamiento:</strong> el peso corporal, la edad, el sexo y el nivel cambian los pesos con que parte cada ejercicio (por ejemplo, menores de 18 parten más livianos y sin cargas máximas). En Cuenta, bajo tu nivel, ves qué ajustes se aplicaron.</li>
               <li><strong>Animaciones:</strong> en cada ejercicio, <strong>Ver técnica</strong> muestra una animación de cómo se hace, y sigue estando el enlace a YouTube.</li>
+              <li><strong>Menú:</strong> toca <strong>☰</strong> arriba a la izquierda para moverte entre Rutina, Calendario, Progreso, Alimentación, Guía y Cuenta.</li>
+              <li><strong>Alimentación:</strong> pauta flexible (80/20) según el tipo de día: tu plato, porciones con la mano, un menú con alimentos económicos, calendario alimentario, agua, % de grasa con cinta métrica y suplementos solo si aplican.</li>
               <li><strong>Privacidad:</strong> en Cuenta → <strong>Política de privacidad</strong> ves qué datos guarda la app, para qué y cómo verlos, llevártelos o eliminarlos.</li>
               <li><strong>Contacto de emergencia:</strong> es opcional, pero la app te recuerda que es importante declararlo. Se agrega o cambia en Cuenta → Mis datos de registro.</li>
               <li><strong>Tu cuenta:</strong> la primera vez creas tu cuenta con tu correo, una contraseña y tu registro (datos personales, club, posición y contacto de emergencia). Tu rutina y tu progreso quedan guardados en tu cuenta y los ves en cualquier teléfono o computador. Sin internet la app sigue funcionando y sube los cambios cuando vuelve la conexión. En <strong>Cuenta → Tu cuenta</strong> puedes sincronizar, revisar o corregir tus datos de registro, cambiar la contraseña (te llega un código al correo), cerrar sesión o eliminar tu cuenta y tus datos.</li>
@@ -2791,39 +2977,19 @@
   </div>
 
   <!-- STICKY BOTTOM NAVIGATION BAR (5 ITEMS IN EXACT REQUESTED ORDER) -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-navy-900/95 backdrop-blur-md border-t border-slate-800 app-nav" aria-label="Secciones">
-    <div class="max-w-xl mx-auto nav-grid">
-      <button onclick="switchTab('datos')" id="navBtn_datos" class="touch-btn nav-btn">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-        </svg>
-        <span>Cuenta</span>
-      </button>
-      <button onclick="switchTab('manual')" id="navBtn_manual" class="touch-btn nav-btn">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-        </svg>
-        <span>Guía</span>
-      </button>
-      <button onclick="switchTab('calendario')" id="navBtn_calendario" class="touch-btn nav-btn">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-        </svg>
-        <span>Calendario</span>
-      </button>
-      <button onclick="switchTab('bitacora')" id="navBtn_bitacora" class="touch-btn nav-btn">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-        </svg>
-        <span>Rutina</span>
-      </button>
-      <button onclick="switchTab('avance')" id="navBtn_avance" class="touch-btn nav-btn">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-        </svg>
-        <span>Progreso</span>
-      </button>
-    </div>
+  <div id="sideNavBackdrop" class="side-backdrop" hidden onclick="closeSideNav()"></div>
+  <nav id="sideNav" class="side-nav" aria-label="Menú principal">
+    <div class="side-head"><div class="brand-logo logo-layers logo-mark" aria-hidden="true"><i class="ll-silver"></i><i class="ll-main"></i><i class="ll-accent"></i></div><div><b>Rugby Gym Pro</b><span id="sideNavUser"></span></div><button type="button" class="side-close" onclick="closeSideNav()" aria-label="Cerrar menú">✕</button></div>
+    <p class="side-group">Entrenamiento</p>
+    <button type="button" onclick="switchTab('bitacora')" id="navBtn_bitacora" class="touch-btn nav-btn side-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg><span>Rutina</span></button>
+    <button type="button" onclick="switchTab('calendario')" id="navBtn_calendario" class="touch-btn nav-btn side-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg><span>Calendario</span></button>
+    <button type="button" onclick="switchTab('avance')" id="navBtn_avance" class="touch-btn nav-btn side-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg><span>Progreso</span></button>
+    <p class="side-group">Salud</p>
+    <button type="button" onclick="switchTab('nutri')" id="navBtn_nutri" class="touch-btn nav-btn side-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3v8m-3-8v5a3 3 0 006 0V3M7 11v10M17 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9"></path></svg><span>Alimentación</span></button>
+    <p class="side-group">Ayuda y cuenta</p>
+    <button type="button" onclick="switchTab('manual')" id="navBtn_manual" class="touch-btn nav-btn side-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg><span>Guía</span></button>
+    <button type="button" onclick="switchTab('datos')" id="navBtn_datos" class="touch-btn nav-btn side-item"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg><span>Cuenta</span></button>
+    <p class="side-foot">Rugby Gym Pro · entrenamiento para rugbistas amateur</p>
   </nav>
 
   <!-- ========================================================
@@ -4288,7 +4454,7 @@
       const targetTab = tabName === 'rutinas' ? 'bitacora' : tabName;
       activeTab = targetTab;
 
-      const tabs = ['manual', 'datos', 'calendario', 'bitacora', 'avance', 'nosotros', 'informe'];
+      const tabs = ['manual', 'datos', 'calendario', 'bitacora', 'avance', 'nutri', 'nosotros', 'informe'];
       tabs.forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`navBtn_${t}`);
@@ -4298,7 +4464,7 @@
           else sec.classList.add('hidden');
         }
         if (btn) {
-          btn.className = t === navTarget ? 'touch-btn nav-btn is-active' : 'touch-btn nav-btn';
+          btn.classList.toggle('is-active', t === navTarget);
           if (t === navTarget) btn.setAttribute('aria-current', 'page');
           else btn.removeAttribute('aria-current');
         }
@@ -4314,6 +4480,9 @@
       if (targetTab === 'avance') renderAvance();
       if (targetTab === 'manual') renderDatabaseList();
       if (targetTab === 'informe') renderInforme();
+      if (targetTab === 'nutri' && typeof renderNutrition === 'function') renderNutrition();
+      if (typeof closeSideNav === 'function') closeSideNav();
+      if (targetTab === 'nutri') window.scrollTo(0, 0);
       if (targetTab !== 'bitacora' && typeof closeExerciseSheet === 'function') closeExerciseSheet();
       if (targetTab === 'nosotros' || targetTab === 'informe') window.scrollTo(0, 0);
       if (typeof hideTip === 'function') { hideTip(); scheduleTip(500); }
@@ -11342,7 +11511,7 @@
     window.addEventListener('appinstalled', () => { syncInstallPill(); const el = document.getElementById('installBubble'); if (el) el.hidden = true; const bd = document.getElementById('installBackdrop'); if (bd) bd.hidden = true; });
 
     // ---------- Política de privacidad (se abre solo cuando la persona la pide) ----------
-    const PRIVACY_HTML = "<h2>Política de privacidad de Rugby Gym Pro</h2>\n<p class=\"pv-date\">Última actualización: 25 de noviembre de 2026</p>\n<p>Rugby Gym Pro es una app de entrenamiento para jugadores de rugby. Aquí te contamos, en simple, qué datos guarda, para qué y cómo controlarlos.</p>\n\n<h3>1. Quién es responsable</h3>\n<p>El responsable de tus datos es el administrador de Rugby Gym Pro, la persona que te compartió la app. <span class=\"pv-contact\">Para cualquier consulta sobre tus datos, escríbele directamente.</span></p>\n\n<h3>2. Qué datos guardamos</h3>\n<ul>\n  <li><b>Tu cuenta:</b> correo y contraseña. La contraseña nunca se guarda tal cual: solo una versión cifrada que nadie puede leer.</li>\n  <li><b>Tu registro:</b> nombre, apellidos, teléfono, fecha de nacimiento, sexo, ciudad o comuna, club, categoría, posiciones y colores de la app.</li>\n  <li><b>Datos físicos y de salud:</b> peso, estatura, nivel de entrenamiento y las molestias o lesiones que marcas antes de entrenar. Son datos sensibles y solo se usan para ajustar tu entrenamiento.</li>\n  <li><b>Tu entrenamiento:</b> rutinas, series, pesos, esfuerzo, partidos y progreso.</li>\n  <li><b>Contacto de emergencia</b> (opcional) y, si eres menor de 18 años, el nombre de tu madre, padre o tutor.</li>\n</ul>\n\n<h3>3. Para qué los usamos</h3>\n<ul>\n  <li>Armar y ajustar tu rutina según tu posición, tu físico y tus molestias.</li>\n  <li>Mostrarte tu progreso y guardar tus datos para que los veas en cualquier equipo.</li>\n  <li>Administrar las cuentas (por ejemplo, suspender una cuenta) y, si hace falta, avisar a tu contacto de emergencia.</li>\n</ul>\n<p><b>No vendemos tus datos, no los usamos para publicidad y no los compartimos con otros clubes ni empresas.</b></p>\n\n<h3>4. Dónde se guardan</h3>\n<p>En tu teléfono y, si usas una cuenta, en el Google Drive del administrador (una Hoja de Google con el registro y un archivo con tus entrenamientos). Google presta ese almacenamiento como proveedor. La app también usa servicios externos que no reciben tus datos personales: Google Fonts (letras), Google Noticias (titulares de rugby) y enlaces a YouTube.</p>\n\n<h3>5. Quién puede verlos</h3>\n<p>Tú y el administrador de la app. Nadie más.</p>\n\n<h3>6. Cuánto tiempo</h3>\n<p>Mientras tengas tu cuenta. Si la eliminas, se borran tu registro y tus entrenamientos del servidor y de tu teléfono. Los respaldos que tú descargues quedan solo contigo.</p>\n\n<h3>7. Tus derechos</h3>\n<p>Puedes ver, corregir, llevarte o eliminar tus datos, y oponerte a su uso, cuando quieras:</p>\n<ul>\n  <li><b>Ver y corregir:</b> Cuenta → Mis datos de registro.</li>\n  <li><b>Llevártelos:</b> Cuenta → Respaldo (descarga un archivo con todo).</li>\n  <li><b>Eliminar:</b> Cuenta → Eliminar mi cuenta y mis datos.</li>\n  <li>Para cualquier otra solicitud, escribe al administrador.</li>\n</ul>\n\n<h3>8. Menores de edad</h3>\n<p>Si tienes menos de 18 años, necesitas la autorización de tu madre, padre o tutor para crear tu cuenta.</p>\n\n<h3>9. Seguridad</h3>\n<p>Las conexiones van cifradas (https), las contraseñas se guardan cifradas y cada persona solo puede ver sus propios datos.</p>\n\n<h3>10. Cambios</h3>\n<p>Si esta política cambia, lo verás aquí con su nueva fecha. Se rige por la ley chilena de protección de datos personales (Ley 19.628 y sus modificaciones).</p>";
+    const PRIVACY_HTML = "<h2>Política de privacidad de Rugby Gym Pro</h2>\n<p class=\"pv-date\">Última actualización: 4 de diciembre de 2026</p>\n<p>Rugby Gym Pro es una app de entrenamiento para jugadores de rugby. Aquí te contamos, en simple, qué datos guarda, para qué y cómo controlarlos.</p>\n\n<h3>1. Quién es responsable</h3>\n<p>El responsable de tus datos es el administrador de Rugby Gym Pro, la persona que te compartió la app. <span class=\"pv-contact\">Para cualquier consulta sobre tus datos, escríbele directamente.</span></p>\n\n<h3>2. Qué datos guardamos</h3>\n<ul>\n  <li><b>Tu cuenta:</b> correo y contraseña. La contraseña nunca se guarda tal cual: solo una versión cifrada que nadie puede leer.</li>\n  <li><b>Tu registro:</b> nombre, apellidos, teléfono, fecha de nacimiento, sexo, ciudad o comuna, club, categoría, posiciones y colores de la app.</li>\n  <li><b>Datos físicos y de salud:</b> peso, estatura, nivel de entrenamiento, las molestias o lesiones que marcas antes de entrenar y, si las ingresas, tus medidas de cuello, cintura y cadera, tu % de grasa y los vasos de agua del día. Son datos sensibles y solo se usan para ajustar tu entrenamiento y tu alimentación.</li>\n  <li><b>Tu entrenamiento:</b> rutinas, series, pesos, esfuerzo, partidos y progreso.</li>\n  <li><b>Contacto de emergencia</b> (opcional) y, si eres menor de 18 años, el nombre de tu madre, padre o tutor.</li>\n</ul>\n\n<h3>3. Para qué los usamos</h3>\n<ul>\n  <li>Armar y ajustar tu rutina según tu posición, tu físico y tus molestias.</li>\n  <li>Mostrarte tu progreso y guardar tus datos para que los veas en cualquier equipo.</li>\n  <li>Administrar las cuentas (por ejemplo, suspender una cuenta) y, si hace falta, avisar a tu contacto de emergencia.</li>\n</ul>\n<p><b>No vendemos tus datos, no los usamos para publicidad y no los compartimos con otros clubes ni empresas.</b></p>\n\n<h3>4. Dónde se guardan</h3>\n<p>En tu teléfono y, si usas una cuenta, en el Google Drive del administrador (una Hoja de Google con el registro y un archivo con tus entrenamientos). Google presta ese almacenamiento como proveedor. La app también usa servicios externos que no reciben tus datos personales: Google Fonts (letras), Google Noticias (titulares de rugby) y enlaces a YouTube.</p>\n\n<h3>5. Quién puede verlos</h3>\n<p>Tú y el administrador de la app. Nadie más.</p>\n\n<h3>6. Cuánto tiempo</h3>\n<p>Mientras tengas tu cuenta. Si la eliminas, se borran tu registro y tus entrenamientos del servidor y de tu teléfono. Los respaldos que tú descargues quedan solo contigo.</p>\n\n<h3>7. Tus derechos</h3>\n<p>Puedes ver, corregir, llevarte o eliminar tus datos, y oponerte a su uso, cuando quieras:</p>\n<ul>\n  <li><b>Ver y corregir:</b> Cuenta → Mis datos de registro.</li>\n  <li><b>Llevártelos:</b> Cuenta → Respaldo (descarga un archivo con todo).</li>\n  <li><b>Eliminar:</b> Cuenta → Eliminar mi cuenta y mis datos.</li>\n  <li>Para cualquier otra solicitud, escribe al administrador.</li>\n</ul>\n\n<h3>8. Menores de edad</h3>\n<p>Si tienes menos de 18 años, necesitas la autorización de tu madre, padre o tutor para crear tu cuenta.</p>\n\n<h3>9. Seguridad</h3>\n<p>Las conexiones van cifradas (https), las contraseñas se guardan cifradas y cada persona solo puede ver sus propios datos.</p>\n\n<h3>10. Cambios</h3>\n<p>Si esta política cambia, lo verás aquí con su nueva fecha. Se rige por la ley chilena de protección de datos personales (Ley 19.628 y sus modificaciones).</p>";
     function openPrivacy() {
       const m = document.getElementById('privacyModal');
       const body = document.getElementById('privacyBody');
@@ -11357,6 +11526,893 @@
       const m = document.getElementById('privacyModal');
       if (m) m.setAttribute('hidden', '');
     }
+    // =====================================================================
+    // Alimentación del rugbista amateur: pauta flexible (80/20), plato,
+    // menú chileno económico, calendario alimentario, agua, % de grasa
+    // con cinta métrica y suplementos solo cuando aplican.
+    // =====================================================================
+    const NUTRI_DAYS = {
+      descanso:    { label: 'Descanso', ico: '😴', plate: [50, 25, 25], carbs: 3, water: 0, help: 'Sin entrenamiento o solo movilidad. Menos carbohidratos, más verduras.' },
+      gym:         { label: 'Gimnasio', ico: '🏋️', plate: [40, 25, 35], carbs: 4, water: 600, help: 'Día de pesas de tu rutina.' },
+      club:        { label: 'Entreno club', ico: '🏉', plate: [35, 25, 40], carbs: 4.5, water: 900, help: 'Entrenamiento de cancha con tu club.' },
+      prepartido:  { label: 'Pre-partido', ico: '⏳', plate: [30, 25, 45], carbs: 5, water: 600, help: 'Día antes del partido: carbohidratos en cada comida, cena temprano y sin frituras.' },
+      partido:     { label: 'Partido', ico: '🏆', plate: [25, 25, 50], carbs: 5.5, water: 1200, help: 'Día de partido: comida principal 3–4 horas antes.' },
+      recuperacion:{ label: 'Recuperación', ico: '🔋', plate: [40, 25, 35], carbs: 4, water: 300, help: 'Día después del partido: proteína y fruta para recuperar golpes.' }
+    };
+    const NUTRI_DAY_ORDER = ['descanso', 'gym', 'club', 'prepartido', 'partido', 'recuperacion'];
+    const NUTRI_GOALS = {
+      mantener: { label: 'Mantener', prot: 1.6, fat: 1.0, carbAdj: 0 },
+      ganar:    { label: 'Ganar músculo', prot: 1.8, fat: 1.1, carbAdj: 0.5 },
+      bajar:    { label: 'Bajar grasa', prot: 2.0, fat: 0.8, carbAdj: -0.5 }
+    };
+    const NUTRI_FAT_RANGE = {
+      FORWARD: { Masculino: [12, 18], Femenino: [20, 28] },
+      BACK:    { Masculino: [9, 14],  Femenino: [17, 24] }
+    };
+    const NUTRI_FOODS = {
+      avena:    { n: 'avena', u: ['taza', 'tazas'], kcal: 300, p: 10, c: 54, f: 6, step: 0.25 },
+      marraqueta: { n: 'marraqueta', bare: 1, u: ['marraqueta', 'marraquetas'], kcal: 270, p: 8, c: 56, f: 1, step: 0.5 },
+      arroz:    { n: 'arroz cocido', u: ['taza', 'tazas'], kcal: 205, p: 4, c: 45, f: 0.5, step: 0.5 },
+      fideos:   { n: 'fideos cocidos', u: ['taza', 'tazas'], kcal: 220, p: 8, c: 43, f: 1, step: 0.5 },
+      papa:     { n: 'papa', bare: 1, u: ['papa mediana cocida', 'papas medianas cocidas'], kcal: 130, p: 3, c: 30, f: 0.2, step: 1 },
+      lentejas: { n: 'lentejas cocidas', u: ['taza', 'tazas'], kcal: 230, p: 18, c: 40, f: 1, step: 0.5 },
+      porotos:  { n: 'porotos cocidos', u: ['taza', 'tazas'], kcal: 225, p: 15, c: 40, f: 1, step: 0.5 },
+      garbanzos:{ n: 'garbanzos cocidos', u: ['taza', 'tazas'], kcal: 270, p: 15, c: 45, f: 4, step: 0.5 },
+      huevo:    { n: 'huevo', bare: 1, u: ['huevo', 'huevos'], kcal: 75, p: 6.5, c: 0.5, f: 5, step: 1 },
+      trutro:   { n: 'trutro de pollo sin piel', grams: 100, kcal: 175, p: 27, c: 0, f: 7, step: 0.5, hand: 'palma' },
+      pechuga:  { n: 'pechuga de pollo', grams: 100, kcal: 165, p: 31, c: 0, f: 3.6, step: 0.5, hand: 'palma' },
+      jurel:    { n: 'jurel en tarro', grams: 100, kcal: 150, p: 22, c: 0, f: 7, step: 0.5, hand: 'tarro' },
+      atun:     { n: 'atún en agua', u: ['lata', 'latas'], kcal: 125, p: 27, c: 0, f: 1, step: 0.5 },
+      molida:   { n: 'carne molida', grams: 100, kcal: 215, p: 26, c: 0, f: 12, step: 0.5, hand: 'palma' },
+      leche:    { n: 'leche', u: ['taza', 'tazas'], kcal: 92, p: 6.5, c: 9.5, f: 3, step: 1 },
+      yogur:    { n: 'yogur', bare: 1, u: ['yogur', 'yogures'], kcal: 85, p: 5, c: 9, f: 3, step: 1 },
+      quesillo: { n: 'quesillo', u: ['lámina', 'láminas'], kcal: 50, p: 4.5, c: 1, f: 3, step: 1 },
+      platano:  { n: 'plátano', bare: 1, u: ['plátano', 'plátanos'], kcal: 95, p: 1, c: 23, f: 0.3, step: 1 },
+      fruta:    { n: 'fruta de la estación', u: ['unidad', 'unidades'], kcal: 75, p: 0.5, c: 19, f: 0.2, step: 1 },
+      ensalada: { n: 'ensalada a gusto', u: ['plato', 'platos'], kcal: 40, p: 2, c: 8, f: 0.2, step: 1 },
+      verduras: { n: 'verduras cocidas', u: ['taza', 'tazas'], kcal: 50, p: 3, c: 10, f: 0.3, step: 1 },
+      aceite:   { n: 'aceite', u: ['cucharadita', 'cucharaditas'], kcal: 45, p: 0, c: 0, f: 5, step: 1 },
+      palta:    { n: 'palta', u: ['cucharada', 'cucharadas'], kcal: 33, p: 0.4, c: 1.7, f: 3, step: 1 },
+      mani:     { n: 'maní sin sal', u: ['puñado', 'puñados'], kcal: 145, p: 6.5, c: 4, f: 12, step: 1 },
+      manjarmani: { n: 'mantequilla de maní', u: ['cucharada', 'cucharadas'], kcal: 95, p: 4, c: 3, f: 8, step: 1 }
+    };
+    const NUTRI_MENUS = [
+      [
+        { k: 'desayuno', t: 'Desayuno', items: [['avena', 'C'], ['leche', 1], ['platano', 1], ['huevo', 'P']] },
+        { k: 'colacion', t: 'Colación', items: [['yogur', 1], ['mani', 'F']] },
+        { k: 'almuerzo', t: 'Almuerzo', dish: 'Lentejas con arroz y huevo duro', items: [['lentejas', 1], ['arroz', 'C'], ['huevo', 'P'], ['ensalada', 1], ['aceite', 'F']] },
+        { k: 'once', t: 'Once', items: [['marraqueta', 'C'], ['quesillo', 'P'], ['palta', 'F'], ['fruta', 1]] },
+        { k: 'cena', t: 'Cena', dish: 'Trutro al horno con papas', items: [['trutro', 'P'], ['papa', 'C'], ['verduras', 1], ['aceite', 'F']] }
+      ],
+      [
+        { k: 'desayuno', t: 'Desayuno', items: [['marraqueta', 'C'], ['huevo', 'P'], ['palta', 'F'], ['leche', 1]] },
+        { k: 'colacion', t: 'Colación', items: [['platano', 1], ['manjarmani', 'F']] },
+        { k: 'almuerzo', t: 'Almuerzo', dish: 'Fideos con salsa de tomate y jurel', items: [['fideos', 'C'], ['jurel', 'P'], ['ensalada', 1], ['aceite', 'F']] },
+        { k: 'once', t: 'Once', items: [['marraqueta', 'C'], ['atun', 'P'], ['yogur', 1]] },
+        { k: 'cena', t: 'Cena', dish: 'Porotos con arroz y pollo', items: [['porotos', 1], ['arroz', 'C'], ['pechuga', 'P'], ['ensalada', 1], ['aceite', 'F']] }
+      ],
+      [
+        { k: 'desayuno', t: 'Desayuno', items: [['avena', 'C'], ['leche', 1], ['fruta', 1], ['huevo', 'P']] },
+        { k: 'colacion', t: 'Colación', items: [['yogur', 1], ['platano', 1], ['mani', 'F']] },
+        { k: 'almuerzo', t: 'Almuerzo', dish: 'Garbanzos con arroz y pollo', items: [['garbanzos', 1], ['arroz', 'C'], ['trutro', 'P'], ['ensalada', 1], ['aceite', 'F']] },
+        { k: 'once', t: 'Once', items: [['marraqueta', 'C'], ['huevo', 'P'], ['palta', 'F']] },
+        { k: 'cena', t: 'Cena', dish: 'Papas con carne molida y verduras', items: [['molida', 'P'], ['papa', 'C'], ['verduras', 1], ['aceite', 'F']] }
+      ]
+    ];
+    const NUTRI_SHARE = { desayuno: [0.22, 0.25, 0.2], colacion: [0.1, 0.1, 0.2], almuerzo: [0.26, 0.28, 0.22], once: [0.18, 0.17, 0.18], cena: [0.24, 0.2, 0.2] };
+    const NUTRI_POS_TIPS = {
+      primera: 'Primera línea: tu masa empuja el scrum. Proteína en cada comida y no te saltes el desayuno.',
+      segunda: 'Segunda línea: mucho line y ruck. Reparte los carbohidratos en el día para llegar con energía.',
+      tercera: 'Tercera línea: tackleas y corres todo el partido. No bajes los carbohidratos los días de cancha.',
+      medios: 'Medios: velocidad y decisión. Come tu comida principal 3–4 horas antes de entrenar.',
+      centros: 'Centros: choques y carreras cortas. Proteína en cada comida para recuperar golpes.',
+      tres_cuartos: 'Wings y fullback: mucha carrera. Prioriza carbohidratos los días de cancha y cuida el agua.'
+    };
+    const NUTRI_WD = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+    const NUTRI_WD_FULL = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+    const NUTRI_MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    function nutriPosKey(n) {
+      if (n <= 3) return 'primera';
+      if (n <= 5) return 'segunda';
+      if (n <= 8) return 'tercera';
+      if (n <= 10) return 'medios';
+      if (n <= 13) return 'centros';
+      return 'tres_cuartos';
+    }
+
+    let nutriView = 'hoy';
+    let nutriSelDate = null;
+    let nutriMenuShift = 0;
+    let nutriCalMonth = null;
+    let nutriFatStep = 0;
+    let nutriFatMode = 'cinta';
+    const nutriFatDraft = {};
+
+    function nutriData() {
+      const u = appState.userData;
+      if (!u.nutri || typeof u.nutri !== 'object') u.nutri = {};
+      const n = u.nutri;
+      if (!Array.isArray(n.grasa)) n.grasa = [];
+      if (!n.agua || typeof n.agua !== 'object') n.agua = {};
+      if (!n.dias || typeof n.dias !== 'object') n.dias = {};
+      if (!Array.isArray(n.club)) n.club = [];
+      if (!n.q || typeof n.q !== 'object') n.q = {};
+      return n;
+    }
+    function nutriIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function nutriTodayIso() { return nutriIso(new Date()); }
+    function nutriDateFromIso(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+    function nutriDow(d) { const j = d.getDay(); return j === 0 ? 7 : j; }
+    function nutriComma(v) { return String(v).replace('.', ','); }
+    function nutriNum(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+    // Tipo de día según la rutina, el día de partido y lo que marque el jugador
+    function nutriAutoDayType(date) {
+      const dow = nutriDow(date);
+      const match = typeof getMatchDay === 'function' ? getMatchDay() : 0;
+      if (match) {
+        if (dow === match) return 'partido';
+        if ((dow % 7) + 1 === match) return 'prepartido';
+        if ((match % 7) + 1 === dow) return 'recuperacion';
+      }
+      const n = nutriData();
+      if (n.club.map(Number).includes(dow)) return 'club';
+      const days = typeof getGymWeekdays === 'function' ? getGymWeekdays() : (appState.userData.diasSemanaGym || []);
+      return days.map(Number).includes(dow) ? 'gym' : 'descanso';
+    }
+    function nutriDayType(iso) {
+      const n = nutriData();
+      if (NUTRI_DAYS[n.dias[iso]]) return n.dias[iso];
+      return nutriAutoDayType(nutriDateFromIso(iso));
+    }
+    // Comida libre sugerida: el día de recuperación o, si no hay partido, el sábado
+    function nutriFreeMeal(iso) {
+      const match = typeof getMatchDay === 'function' ? getMatchDay() : 0;
+      const dow = nutriDow(nutriDateFromIso(iso));
+      return match ? (match % 7) + 1 === dow : dow === 6;
+    }
+    function nutriProfile() {
+      const u = appState.userData || {};
+      const peso = parseFloat(u.pesoActual) || 0;
+      const est = parseFloat(u.estatura) || 0;
+      const age = typeof ageFromIso === 'function' ? ageFromIso(u.nacimiento) : null;
+      const sexo = u.sexo === 'Femenino' ? 'Femenino' : 'Masculino';
+      const role = u.rolGrupo === 'BACK' ? 'BACK' : 'FORWARD';
+      const pos = typeof getUserPositions === 'function' ? getUserPositions() : [];
+      const last = nutriData().grasa.slice(-1)[0] || null;
+      const minor = age !== null && age < 18;
+      return { peso, est, age, sexo, role, pos, last, minor, sexoSet: !!u.sexo };
+    }
+    function nutriPlan(dayKey) {
+      const pr = nutriProfile();
+      if (!pr.peso) return null;
+      const n = nutriData();
+      let goalKey = NUTRI_GOALS[n.meta] ? n.meta : 'mantener';
+      const range = NUTRI_FAT_RANGE[pr.role][pr.sexo];
+      if (pr.minor && goalKey === 'bajar') goalKey = 'mantener';
+      if (goalKey === 'bajar' && pr.last && pr.last.pct < range[0]) goalKey = 'mantener';
+      const goal = NUTRI_GOALS[goalKey];
+      const day = NUTRI_DAYS[dayKey] || NUTRI_DAYS.gym;
+      let refW = pr.peso;
+      if (pr.last && pr.last.pct > 0) {
+        refW = Math.min(pr.peso, pr.peso * (1 - pr.last.pct / 100) / (1 - range[1] / 100));
+      } else if (pr.est > 100) {
+        const h = pr.est / 100;
+        refW = Math.min(pr.peso, 32 * h * h);
+      }
+      const prot = pr.minor ? 1.4 : goal.prot;
+      let carbs = day.carbs + (pr.minor ? 0 : goal.carbAdj) + (pr.role === 'BACK' && dayKey !== 'descanso' ? 0.5 : 0);
+      carbs = Math.max(2.5, carbs);
+      const fat = pr.minor ? 1.0 : goal.fat;
+      const P = Math.round(refW * prot / 5) * 5;
+      let C = Math.round(refW * carbs / 10) * 10;
+      const F = Math.round(refW * fat / 5) * 5;
+      let bmr = 0;
+      if (pr.est > 100 && pr.age !== null) bmr = 10 * pr.peso + 6.25 * pr.est - 5 * pr.age + (pr.sexo === 'Femenino' ? -161 : 5);
+      if (pr.last && pr.last.pct > 0) bmr = 370 + 21.6 * pr.peso * (1 - pr.last.pct / 100);
+      let kcal = 4 * P + 4 * C + 9 * F;
+      if (bmr && kcal < bmr * 1.4) { C += Math.ceil((bmr * 1.4 - kcal) / 40) * 10; kcal = 4 * P + 4 * C + 9 * F; }
+      const water = Math.round((Math.min(pr.peso * 33, 3500) + day.water) / 100) / 10;
+      const kLo = Math.round(kcal * 0.95 / 50) * 50, kHi = Math.round(kcal * 1.05 / 50) * 50;
+      return { pr, goalKey, goal, dayKey, day, P, C, F, kcal: Math.round(kcal / 10) * 10, kLo, kHi, water, refW: Math.round(refW) };
+    }
+    function nutriFmtQty(q) {
+      const whole = Math.floor(q + 1e-6);
+      const frac = q - whole;
+      const fr = Math.abs(frac - 0.25) < 0.01 ? '¼' : Math.abs(frac - 0.5) < 0.01 ? '½' : Math.abs(frac - 0.75) < 0.01 ? '¾' : '';
+      return ((whole ? String(whole) : '') + fr) || '0';
+    }
+    function nutriItemText(key, q) {
+      const fd = NUTRI_FOODS[key];
+      if (fd.grams) {
+        if (fd.hand === 'palma') return `${nutriFmtQty(q)} palma${q > 1 ? 's' : ''} de ${fd.n} (≈ ${Math.round(fd.grams * q / 10) * 10} g)`;
+        if (fd.hand === 'tarro') return `${nutriFmtQty(Math.max(0.25, Math.round(q / 2 * 4) / 4))} tarro de ${fd.n}`;
+      }
+      const unit = q > 1 ? fd.u[1] : fd.u[0];
+      return fd.bare ? `${nutriFmtQty(q)} ${unit}` : `${nutriFmtQty(q)} ${unit} de ${fd.n}`;
+    }
+    function nutriRound(fd, q, min) { const st = fd.step || 0.5; return Math.max(min, Math.round(q / st) * st); }
+    function nutriBuildMenu(plan, iso) {
+      const base = Math.floor(nutriDateFromIso(iso).getTime() / 86400000);
+      const idx = ((base + nutriMenuShift) % NUTRI_MENUS.length + NUTRI_MENUS.length) % NUTRI_MENUS.length;
+      const meals = NUTRI_MENUS[idx].map(m => {
+        const sh = NUTRI_SHARE[m.k];
+        const items = m.items.map(([key, role]) => ({ key, role, q: typeof role === 'number' ? role : 0 }));
+        const sum = (macro) => items.reduce((s, it) => s + NUTRI_FOODS[it.key][macro] * it.q, 0);
+        const pIt = items.find(it => it.role === 'P');
+        const cIt = items.find(it => it.role === 'C');
+        const fIt = items.find(it => it.role === 'F');
+        for (let pass = 0; pass < 2; pass++) {
+          if (pIt) { pIt.q = 0; pIt.q = nutriRound(NUTRI_FOODS[pIt.key], (plan.P * sh[0] - sum('p')) / NUTRI_FOODS[pIt.key].p, 1); }
+          if (cIt) { cIt.q = 0; cIt.q = nutriRound(NUTRI_FOODS[cIt.key], (plan.C * sh[1] - sum('c')) / NUTRI_FOODS[cIt.key].c, 0.5); }
+        }
+        if (fIt) { fIt.q = 0; fIt.q = nutriRound(NUTRI_FOODS[fIt.key], (plan.F * sh[2] - sum('f')) / NUTRI_FOODS[fIt.key].f, 1); }
+        items.forEach(it => {
+          const fd = NUTRI_FOODS[it.key];
+          const max = ['huevo', 'aceite', 'palta', 'quesillo'].includes(it.key) ? 4 : fd.grams ? 2.5 : it.key === 'papa' ? 4 : it.key === 'marraqueta' ? 2.5 : 3;
+          if (it.q > max) it.q = max;
+        });
+        return { ...m, items: items.filter(it => it.q > 0), tot: { kcal: sum('kcal'), p: sum('p'), c: sum('c'), f: sum('f') } };
+      });
+      return { meals, idx };
+    }
+    function nutriPlateSvg(plate, size) {
+      const [veg, prot, carb] = plate;
+      const slices = [{ v: carb, col: '#F59E0B' }, { v: prot, col: '#EF4444' }, { v: veg, col: '#22C55E' }];
+      let a0 = -90;
+      const R = 70, cx = 90, cy = 90;
+      const paths = slices.map(s => {
+        const a1 = a0 + s.v * 3.6;
+        const r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
+        const x0 = cx + R * Math.cos(r0), y0 = cy + R * Math.sin(r0), x1 = cx + R * Math.cos(r1), y1 = cy + R * Math.sin(r1);
+        const mid = (a0 + a1) / 2 * Math.PI / 180;
+        const tx = cx + R * 0.58 * Math.cos(mid), ty = cy + R * 0.58 * Math.sin(mid);
+        a0 = a1;
+        return `<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 ${s.v > 50 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${s.col}" stroke="var(--rp-surface)" stroke-width="3"/>${size ? '' : `<text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#0A0A0B">${s.v}%</text>`}`;
+      }).join('');
+      return `<svg viewBox="0 0 180 180" class="${size ? 'nutri-plate-mini' : 'nutri-plate'}" role="img" aria-label="Plato: verduras ${veg}%, proteína ${prot}%, carbohidratos ${carb}%"><circle cx="90" cy="90" r="86" fill="var(--rp-well)" stroke="var(--rp-line)" stroke-width="2"/>${paths}</svg>`;
+    }
+
+    // ---------- Navegación de la sección ----------
+    function openNutrition(view) {
+      if (view) nutriView = view;
+      if (typeof switchTab === 'function') switchTab('nutri');
+    }
+    function setNutriView(v) { nutriView = v; if (v === 'grasa') nutriFatStep = 0; renderNutrition(); window.scrollTo(0, 0); }
+    function nutriPickDate(iso) { nutriSelDate = iso; nutriMenuShift = 0; nutriView = 'hoy'; renderNutrition(); window.scrollTo(0, 0); }
+    function setNutriDayType(k) {
+      const iso = nutriSelDate || nutriTodayIso();
+      const n = nutriData();
+      if (k === nutriAutoDayType(nutriDateFromIso(iso))) delete n.dias[iso]; else n.dias[iso] = k;
+      saveState(); renderNutrition();
+    }
+    function setNutriGoal(k) { nutriData().meta = k; saveState(); renderNutrition(); }
+    function nextNutriMenu() { nutriMenuShift++; renderNutrition(); }
+    function nutriShiftMonth(d) {
+      const base = nutriCalMonth || (() => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() }; })();
+      const dt = new Date(base.y, base.m + d, 1);
+      nutriCalMonth = { y: dt.getFullYear(), m: dt.getMonth() };
+      renderNutrition();
+    }
+    function toggleNutriClub(dow) {
+      const n = nutriData();
+      n.club = n.club.map(Number).includes(dow) ? n.club.filter(x => Number(x) !== dow) : [...n.club, dow].sort();
+      saveState(); renderNutrition();
+    }
+
+    function renderNutrition() {
+      const body = document.getElementById('nutriBody');
+      if (!body) return;
+      const pr = nutriProfile();
+      const tabs = [['hoy', '🍽️', 'Día'], ['calendario', '📅', 'Calendario'], ['agua', '💧', 'Agua'], ['grasa', '📏', '% Grasa'], ['suplementos', '💊', 'Suplementos']];
+      let html = `<div class="nutri-title"><h2>Alimentación</h2><p>Pauta flexible para rugbistas amateur</p></div>
+        <div class="nutri-tabs" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" aria-selected="${nutriView === k}" class="${nutriView === k ? 'is-on' : ''}" onclick="setNutriView('${k}')"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</div>`;
+      if (!pr.peso && nutriView !== 'suplementos') {
+        html += `<div class="nutri-card"><p class="nutri-empty">Para calcular tu plan necesitamos tu <b>peso</b>${pr.est ? '' : ' y tu <b>estatura</b>'}. Complétalos en <b>Cuenta</b>.</p><button type="button" class="checkin-go" onclick="switchTab('datos')">Ir a Cuenta</button></div>`;
+        body.innerHTML = html;
+        return;
+      }
+      if (nutriView === 'calendario') html += nutriCalendarHtml();
+      else if (nutriView === 'agua') html += nutriWaterHtml();
+      else if (nutriView === 'grasa') html += nutriFatHtml();
+      else if (nutriView === 'suplementos') html += nutriSuppHtml();
+      else html += nutriTodayHtml();
+      html += `<p class="nutri-legal">Guía general para deportistas sanos. No reemplaza a un nutricionista. Si tienes una enfermedad, alergias o tomas medicamentos, consulta antes de cambiar tu alimentación o tomar suplementos.</p>`;
+      body.innerHTML = html;
+      try { const on = body.querySelector('.nutri-tabs .is-on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    }
+
+    // ---------- Día ----------
+    function nutriTodayHtml() {
+      const iso = nutriSelDate || nutriTodayIso();
+      const date = nutriDateFromIso(iso);
+      const isToday = iso === nutriTodayIso();
+      const dayKey = nutriDayType(iso);
+      const auto = nutriAutoDayType(date);
+      const pl = nutriPlan(dayKey);
+      const pr = pl.pr;
+      const range = NUTRI_FAT_RANGE[pr.role][pr.sexo];
+      const lowFat = pr.last && pr.last.pct < range[0];
+      const goalBtns = Object.entries(NUTRI_GOALS).filter(([k]) => !(k === 'bajar' && (pr.minor || lowFat))).map(([k, g]) =>
+        `<button type="button" class="nutri-chip ${pl.goalKey === k ? 'is-on' : ''}" onclick="setNutriGoal('${k}')">${g.label}</button>`).join('');
+      const menu = nutriBuildMenu(pl, iso);
+      const plate = pl.day.plate;
+      const posMain = pr.pos[0];
+      const posTip = posMain ? NUTRI_POS_TIPS[nutriPosKey(posMain)] : (pr.role === 'BACK' ? NUTRI_POS_TIPS.tres_cuartos : NUTRI_POS_TIPS.tercera);
+      const palm = Math.max(1, Math.round(pl.P * 0.25 / 25 * 2) / 2);
+      const fist = Math.max(0.5, Math.round(pl.C * 0.27 / 40 * 2) / 2);
+      const thumbs = Math.max(1, Math.round(pl.F * 0.2 / 7));
+      const free = nutriFreeMeal(iso);
+      const dateLabel = `${isToday ? 'Hoy, ' : ''}${NUTRI_WD_FULL[nutriDow(date) - 1]} ${date.getDate()} de ${NUTRI_MONTHS[date.getMonth()]}`;
+      return `
+        <div class="nutri-card">
+          <div class="nutri-date-row">
+            <button type="button" class="nutri-arrow" onclick="nutriPickDate(nutriIso(new Date(${date.getFullYear()}, ${date.getMonth()}, ${date.getDate() - 1})))" aria-label="Día anterior">‹</button>
+            <div><b>${dateLabel}</b><span>${pl.day.ico} ${pl.day.label}${dayKey !== auto ? ' · cambiado por ti' : ''}</span></div>
+            <button type="button" class="nutri-arrow" onclick="nutriPickDate(nutriIso(new Date(${date.getFullYear()}, ${date.getMonth()}, ${date.getDate() + 1})))" aria-label="Día siguiente">›</button>
+          </div>
+          <details class="nutri-more nutri-change"><summary>Cambiar tipo de día</summary>
+            <div class="nutri-chips three">${NUTRI_DAY_ORDER.map(k => `<button type="button" class="nutri-chip ${dayKey === k ? 'is-on' : ''}" onclick="setNutriDayType('${k}')"><span aria-hidden="true">${NUTRI_DAYS[k].ico}</span> ${NUTRI_DAYS[k].label}</button>`).join('')}</div>
+          </details>
+          <p class="nutri-help">${pl.day.help}</p>
+        </div>
+
+        <div class="nutri-card nutri-flex">
+          <b>Pauta flexible 80/20</b>
+          <p>Si comes así 8 de cada 10 comidas, vas bien. No necesitas pesar nada: usa tu mano como medida. Si una comida se sale de la pauta, sigue normal en la siguiente: no hay que "compensar".${free ? ' <br>🍕 <b>Hoy toca comida libre:</b> disfruta una comida a gusto, sin culpa.' : ''}</p>
+        </div>
+
+        <div class="nutri-card">
+          ${pr.minor ? '<p class="nutri-note">Todavía estás creciendo: la meta es comer suficiente para crecer y rendir. No hagas dietas para bajar de peso sin un profesional.</p>'
+            : `<p class="nutri-label">Tu meta</p><div class="nutri-chips three">${goalBtns}</div>
+               ${lowFat ? '<p class="nutri-help">Tu % de grasa ya está bajo para tu puesto: no conviene bajar más.</p>' : ''}`}
+          <div class="nutri-macros">
+            <div><span>Energía</span><b>${nutriNum(pl.kLo)}–${nutriNum(pl.kHi)}</b><small>kcal aprox.</small></div>
+            <div><span>Proteína</span><b>≈${pl.P}</b><small>g</small></div>
+            <div><span>Carbohid.</span><b>≈${pl.C}</b><small>g</small></div>
+            <div><span>Grasas</span><b>≈${pl.F}</b><small>g</small></div>
+          </div>
+          <p class="nutri-help">Para ${pl.refW} kg${pl.refW < pr.peso ? ' (ajustado por tu composición)' : ''}, ${pr.role === 'BACK' ? 'back' : 'forward'}${pr.sexo === 'Femenino' ? ', mujer' : ''}${pr.age !== null ? `, ${pr.age} años` : ''}. Son rangos de referencia, no metas exactas.</p>
+        </div>
+
+        <div class="nutri-card">
+          <h3 class="nutri-h">Tu plato</h3>
+          <div class="nutri-plate-row">
+            ${nutriPlateSvg(plate)}
+            <ul class="nutri-plate-legend">
+              <li><i style="background:#22C55E"></i><span><b>Verduras y fruta ${plate[0]}%</b>ensaladas, verduras, fruta</span></li>
+              <li><i style="background:#EF4444"></i><span><b>Proteína ${plate[1]}%</b>pollo, huevo, jurel, carne, legumbres</span></li>
+              <li><i style="background:#F59E0B"></i><span><b>Carbohidratos ${plate[2]}%</b>arroz, fideos, papas, pan, avena</span></li>
+              <li><i style="background:var(--rp-muted)"></i><span><b>Grasa buena</b>aceite, palta o maní</span></li>
+            </ul>
+          </div>
+          <p class="nutri-label">Con tu mano, en almuerzo y cena</p>
+          <div class="nutri-hands">
+            <div><span aria-hidden="true">✋</span><b>${nutriFmtQty(palm)} palma${palm > 1 ? 's' : ''}</b><small>de proteína</small></div>
+            <div><span aria-hidden="true">✊</span><b>${nutriFmtQty(fist)} puño${fist > 1 ? 's' : ''}</b><small>de carbohidratos</small></div>
+            <div><span aria-hidden="true">🥗</span><b>2 puños</b><small>de verduras</small></div>
+            <div><span aria-hidden="true">👍</span><b>${thumbs} pulgar${thumbs > 1 ? 'es' : ''}</b><small>de grasa</small></div>
+          </div>
+        </div>
+
+        <div class="nutri-card">
+          <div class="nutri-h-row"><h3 class="nutri-h">Menú sugerido</h3><button type="button" class="nutri-link" onclick="nextNutriMenu()">🔄 Otro menú</button></div>
+          <p class="nutri-help">Es una idea, no una obligación: cambia lo que quieras usando los reemplazos.</p>
+          <div class="nutri-meals">${menu.meals.map(m => `
+            <div class="nutri-meal">
+              <div class="nutri-meal-top"><b>${m.t}</b><span>≈ ${Math.round(m.tot.p)} g prot.</span></div>
+              ${m.dish ? `<p class="nutri-dish">${m.dish}</p>` : ''}
+              <ul>${m.items.map(it => `<li>${escapeHtml(nutriItemText(it.key, it.q))}</li>`).join('')}</ul>
+            </div>`).join('')}
+          </div>
+          ${dayKey === 'partido' ? nutriMatchHtml(pl) : ''}
+          ${dayKey === 'gym' || dayKey === 'club' ? '<p class="nutri-note">Después de entrenar (dentro de 1–2 horas): leche con plátano y un pan con huevo, o tu comida normal.</p>' : ''}
+          <p class="nutri-note">🏉 ${posTip}</p>
+        </div>
+        <details class="nutri-more"><summary>🔁 Reemplazos</summary>
+          <ul>
+            <li>1 palma de pollo = 3 huevos = 1 lata de atún = ½ tarro de jurel = 1 taza de legumbres.</li>
+            <li>1 taza de arroz = 1 taza de fideos = 2 papas medianas = 1 marraqueta.</li>
+            <li>1 cucharadita de aceite = 1½ cucharada de palta = 10 maníes.</li>
+            <li>¿No comes carne? Legumbres con arroz, huevos, lácteos y quesillo.</li>
+          </ul></details>
+        <details class="nutri-more"><summary>💰 Comer bien gastando poco</summary>
+          <ul>
+            <li>Legumbres 2–3 veces por semana: la proteína más barata.</li>
+            <li>Huevos y jurel en tarro: proteína de calidad a bajo costo (el jurel trae omega-3).</li>
+            <li>Trutro en vez de pechuga: más barato y casi igual de nutritivo.</li>
+            <li>Fruta y verdura de la estación en la feria; avena y arroz en bolsas grandes.</li>
+            <li>Cocina doble porción y guarda para el día siguiente.</li>
+          </ul></details>`;
+    }
+    function nutriMatchHtml(pl) {
+      const w = pl.refW;
+      return `<div class="nutri-note"><b>Día de partido</b>
+        <ul>
+          <li><b>3–4 horas antes:</b> comida con carbohidratos y poca grasa y fibra (fideos o arroz con pollo, poca ensalada). Unos ${Math.round(w * 1.5 / 10) * 10} g de carbohidratos.</li>
+          <li><b>1 hora antes:</b> si tienes hambre, un plátano o pan con mermelada.</li>
+          <li><b>Entretiempo:</b> agua; con calor, bebida isotónica o naranja.</li>
+          <li><b>Después:</b> leche con plátano o un pan con huevo, y luego comida normal. Si hay tercer tiempo, alterna cada bebida con un vaso de agua.</li>
+          <li>Nada nuevo el día del partido: come lo que ya conoces.</li>
+        </ul></div>`;
+    }
+
+    // ---------- Calendario alimentario ----------
+    function nutriCalendarHtml() {
+      const t = new Date();
+      const cm = nutriCalMonth || { y: t.getFullYear(), m: t.getMonth() };
+      const first = new Date(cm.y, cm.m, 1);
+      const daysIn = new Date(cm.y, cm.m + 1, 0).getDate();
+      const lead = nutriDow(first) - 1;
+      const today = nutriTodayIso();
+      const n = nutriData();
+      let cells = '';
+      for (let i = 0; i < lead; i++) cells += '<span class="nutri-cal-pad"></span>';
+      for (let d = 1; d <= daysIn; d++) {
+        const iso = nutriIso(new Date(cm.y, cm.m, d));
+        const k = nutriDayType(iso);
+        const free = nutriFreeMeal(iso);
+        cells += `<button type="button" class="nutri-cal-day t-${k} ${iso === today ? 'is-today' : ''} ${n.dias[iso] ? 'is-custom' : ''}" onclick="nutriPickDate('${iso}')" aria-label="${d}: ${NUTRI_DAYS[k].label}">
+          <span class="d">${d}</span><span class="i" aria-hidden="true">${NUTRI_DAYS[k].ico}</span>${free ? '<span class="f" aria-hidden="true">🍕</span>' : ''}</button>`;
+      }
+      // Resumen de la semana actual
+      const monday = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (nutriDow(t) - 1));
+      const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i); const iso = nutriIso(d); const k = nutriDayType(iso); return { d, iso, k, pl: nutriPlan(k) }; });
+      return `
+        <div class="nutri-card">
+          <div class="nutri-date-row">
+            <button type="button" class="nutri-arrow" onclick="nutriShiftMonth(-1)" aria-label="Mes anterior">‹</button>
+            <div><b>${NUTRI_MONTHS[cm.m].replace(/^./, c => c.toUpperCase())} ${cm.y}</b><span>Toca un día para ver su pauta</span></div>
+            <button type="button" class="nutri-arrow" onclick="nutriShiftMonth(1)" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="nutri-cal-head">${NUTRI_WD.map(w => `<span>${w}</span>`).join('')}</div>
+          <div class="nutri-cal">${cells}</div>
+          <div class="nutri-cal-legend">${NUTRI_DAY_ORDER.map(k => `<span class="t-${k}"><i></i>${NUTRI_DAYS[k].ico} ${NUTRI_DAYS[k].label}</span>`).join('')}<span><i class="f"></i>🍕 Comida libre</span></div>
+        </div>
+        <div class="nutri-card">
+          <h3 class="nutri-h">Esta semana</h3>
+          <ul class="nutri-week">${week.map(w => `<li><button type="button" onclick="nutriPickDate('${w.iso}')">
+            <span class="wd">${NUTRI_WD[nutriDow(w.d) - 1]} ${w.d.getDate()}</span>
+            ${nutriPlateSvg(w.pl.day.plate, 1)}
+            <span class="wk"><b>${w.pl.day.ico} ${w.pl.day.label}</b><small>${nutriNum(w.pl.kLo)}–${nutriNum(w.pl.kHi)} kcal · 💧 ${nutriComma(w.pl.water)} L</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>
+          <p class="nutri-help">Los días se marcan solos con tu rutina (gimnasio) y tu día de partido. El día antes del partido es de carga; el día después, de recuperación.</p>
+        </div>
+        <div class="nutri-card">
+          <h3 class="nutri-h">¿Qué días entrenas en tu club?</h3>
+          <div class="nutri-wd">${NUTRI_WD.map((w, i) => `<button type="button" class="nutri-chip ${n.club.map(Number).includes(i + 1) ? 'is-on' : ''}" onclick="toggleNutriClub(${i + 1})" aria-pressed="${n.club.map(Number).includes(i + 1)}">${w}</button>`).join('')}</div>
+          <p class="nutri-help">El día de partido se cambia en Cuenta. Para cambiar un día puntual, tócalo y usa "Cambiar tipo de día".</p>
+        </div>`;
+    }
+
+    // ---------- Agua ----------
+    function nutriWaterHtml() {
+      const iso = nutriTodayIso();
+      const pl = nutriPlan(nutriDayType(iso));
+      const n = nutriData();
+      const glasses = n.agua[iso] || 0;
+      const goalGlasses = Math.ceil(pl.water / 0.25);
+      const w = pl.pr.peso;
+      const pctDone = Math.min(100, Math.round(glasses / goalGlasses * 100));
+      return `
+        <div class="nutri-card">
+          <p class="nutri-label">Tu meta de hoy · ${pl.day.ico} ${pl.day.label}</p>
+          <div class="nutri-water-big"><b>${nutriComma(pl.water)} L</b><span>≈ ${goalGlasses} vasos de 250 ml</span></div>
+          <div class="nutri-bar" aria-hidden="true"><i style="width:${pctDone}%"></i></div>
+          <div class="nutri-glass-row">
+            <button type="button" class="nutri-glass-btn" onclick="nutriGlass(-1)" aria-label="Quitar un vaso">−</button>
+            <div class="nutri-glass-count"><b>${glasses}</b> / ${goalGlasses} vasos<small>${nutriComma(glasses * 0.25)} L hoy</small></div>
+            <button type="button" class="nutri-glass-btn is-add" onclick="nutriGlass(1)" aria-label="Agregar un vaso">+ 🥛</button>
+          </div>
+          <p class="nutri-help">33 ml por kilo (${nutriNum(Math.min(w * 33, 3500))} ml)${pl.day.water ? ` + ${nutriNum(pl.day.water)} ml por el entrenamiento o partido` : ''}. Con calor o mucho sudor, bebe más. Té, leche y sopas también cuentan.</p>
+        </div>
+        <div class="nutri-card">
+          <h3 class="nutri-h">Cuándo tomar</h3>
+          <ul class="nutri-list">
+            <li><b>2–4 horas antes de entrenar:</b> ${Math.round(w * 5 / 50) * 50}–${Math.round(w * 7 / 50) * 50} ml.</li>
+            <li><b>Durante:</b> unos sorbos (150–250 ml) cada 15–20 minutos.</li>
+            <li><b>Más de 1 hora o con calor:</b> bebida isotónica, o agua con una pizca de sal y jugo de naranja.</li>
+            <li><b>Después:</b> repón 1,5 litros por cada kilo que bajaste.</li>
+          </ul>
+        </div>
+        <div class="nutri-card">
+          <h3 class="nutri-h">¿Cuánto sudaste?</h3>
+          <p class="nutri-help">Pésate antes y después de entrenar, con la misma ropa y sin zapatos.</p>
+          <div class="nutri-form two">
+            <label>Peso antes (kg)<input id="nutriSweatPre" type="number" inputmode="decimal" step="0.1" placeholder="${w}"></label>
+            <label>Peso después (kg)<input id="nutriSweatPost" type="number" inputmode="decimal" step="0.1" placeholder="${w}"></label>
+          </div>
+          <button type="button" class="checkin-go" onclick="nutriSweatCalc()">Calcular</button>
+          <p id="nutriSweatOut" class="nutri-result" aria-live="polite"></p>
+        </div>
+        <div class="nutri-card">
+          <h3 class="nutri-h">Mira el color de tu orina</h3>
+          <div class="nutri-urine"><span style="background:#FEF9C3">Bien</span><span style="background:#FDE68A">Bien</span><span style="background:#FCD34D">Bebe agua</span><span style="background:#F59E0B">Bebe ya</span><span style="background:#B45309;color:#fff">Deshidratado</span></div>
+        </div>`;
+    }
+    function nutriGlass(d) {
+      const n = nutriData();
+      const t = nutriTodayIso();
+      n.agua[t] = Math.max(0, Math.min(40, (n.agua[t] || 0) + d));
+      Object.keys(n.agua).sort().slice(0, -14).forEach(k => delete n.agua[k]);
+      saveState();
+      renderNutrition();
+    }
+    function nutriSweatCalc() {
+      const a = parseFloat(String(document.getElementById('nutriSweatPre')?.value || '').replace(',', '.'));
+      const b = parseFloat(String(document.getElementById('nutriSweatPost')?.value || '').replace(',', '.'));
+      const out = document.getElementById('nutriSweatOut');
+      if (!out) return;
+      if (!(a > 30) || !(b > 30)) { out.textContent = 'Escribe los dos pesos.'; return; }
+      const lost = a - b;
+      if (lost <= 0) { out.textContent = 'No bajaste de peso: te hidrataste bien durante el entrenamiento. 👍'; return; }
+      const pct = lost / a * 100;
+      const L = Math.round(lost * 1.5 * 10) / 10;
+      out.innerHTML = `Perdiste <b>${nutriComma(lost.toFixed(1))} kg</b> de sudor (${nutriComma(pct.toFixed(1))}% de tu peso). Bebe <b>${nutriComma(L)} L</b> en las próximas horas, de a poco.${pct >= 2 ? '<br>⚠️ Bajaste 2% o más: la próxima vez bebe más durante el entrenamiento.' : ''}`;
+    }
+
+    // ---------- % de grasa con cinta métrica (fórmula de la Marina de EE.UU., en pulgadas) ----------
+    const NUTRI_FAT_SVG = {
+      cuello: (fem) => `<svg viewBox="0 0 200 150" class="nutri-ill" aria-hidden="true">
+          ${fem ? '<path d="M62 74 Q52 16 100 12 Q148 16 138 74 L130 96 Q100 84 70 96 Z" fill="#5B3A29"/>' : ''}
+          <ellipse cx="100" cy="44" rx="28" ry="34" fill="#F2C9A5"/>
+          ${fem ? '' : '<path d="M72 32 Q100 2 128 32 Q126 16 100 10 Q74 16 72 32Z" fill="#3B2A20"/>'}
+          <path d="M86 70 L86 106 L114 106 L114 70 Z" fill="#E9B98F"/>
+          <path d="M20 150 Q30 112 86 104 L114 104 Q170 112 180 150 Z" fill="${fem ? '#B794F4' : '#E05252'}"/>
+          ${fem ? '' : '<path d="M95 80 Q100 86 105 80" stroke="#C9926A" stroke-width="2.5" fill="none"/>'}
+          <ellipse cx="100" cy="89" rx="16" ry="4.5" fill="none" stroke="#FACC15" stroke-width="5"/>
+          <path d="M118 89 L140 76" stroke="#0A0A0B" stroke-width="2"/>
+          <text x="142" y="74" font-size="13" font-weight="800" fill="#0A0A0B">bajo</text>
+          <text x="142" y="89" font-size="13" font-weight="800" fill="#0A0A0B">la nuez</text>
+        </svg>`,
+      abdomen: (fem) => `<svg viewBox="0 0 200 150" class="nutri-ill" aria-hidden="true">
+          <path d="${fem ? 'M58 0 Q66 40 62 70 Q54 100 60 150 L140 150 Q146 100 138 70 Q134 40 142 0 Z' : 'M52 0 Q58 40 58 70 Q56 100 60 150 L140 150 Q144 100 142 70 Q142 40 148 0 Z'}" fill="#F2C9A5"/>
+          ${fem ? '<path d="M58 0 L142 0 L142 34 Q100 44 58 34 Z" fill="#B794F4"/>' : ''}
+          <path d="M60 118 L140 118 L140 150 L60 150 Z" fill="${fem ? '#6B7280' : '#2B3A55'}"/>
+          <circle cx="100" cy="86" r="3" fill="#C9926A"/>
+          <path d="${fem ? 'M60 86 Q100 98 140 86' : 'M58 86 Q100 98 142 86'}" stroke="#FACC15" stroke-width="7" fill="none"/>
+          <text x="100" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#0A0A0B">a la altura del ombligo</text>
+        </svg>`,
+      cadera: () => `<svg viewBox="0 0 200 150" class="nutri-ill" aria-hidden="true">
+          <path d="M66 0 Q60 30 52 60 Q40 100 50 150 L150 150 Q160 100 148 60 Q140 30 134 0 Z" fill="#B794F4"/>
+          <path d="M98 70 L102 150" stroke="#8B6BC9" stroke-width="2"/>
+          <path d="M44 84 Q100 104 156 84" stroke="#FACC15" stroke-width="7" fill="none"/>
+          <text x="100" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#0A0A0B">parte más ancha</text>
+        </svg>`,
+      altura: (fem) => `<svg viewBox="0 0 200 150" class="nutri-ill" aria-hidden="true">
+          <rect x="150" y="0" width="10" height="150" fill="var(--rp-line)"/>
+          ${[20, 40, 60, 80, 100, 120, 140].map(y => `<path d="M150 ${y} L142 ${y}" stroke="var(--rp-muted)" stroke-width="2"/>`).join('')}
+          ${fem ? '<path d="M84 22 Q80 2 100 0 Q122 2 118 24 L120 44 L82 44 Z" fill="#5B3A29"/>' : ''}
+          <ellipse cx="100" cy="24" rx="16" ry="19" fill="#F2C9A5"/>
+          ${fem ? '' : '<path d="M84 18 Q100 -2 116 18 Q112 6 100 5 Q88 6 84 18Z" fill="#3B2A20"/>'}
+          <path d="M70 150 Q70 60 100 52 Q130 60 130 150 Z" fill="${fem ? '#B794F4' : '#E05252'}"/>
+          <rect x="88" y="0" width="62" height="6" rx="2" fill="#FACC15"/>
+          <path d="M175 8 L175 146 M170 14 L175 6 L180 14 M170 140 L175 148 L180 140" stroke="#FACC15" stroke-width="3" fill="none"/>
+        </svg>`
+    };
+    function nutriFatSteps(fem) {
+      const s = [
+        { k: 'cuello', t: 'Mide tu cuello', d: 'Pon la cinta justo debajo de la nuez y rodea el cuello. Hombros rectos, mirada al frente y la cinta estirada, sin apretar.' },
+        { k: 'abdomen', t: 'Mide tu abdomen', d: 'Rodea la cintura a la altura del ombligo. Inhala, bota el aire normal y mide después de exhalar, sin meter la guata.' }
+      ];
+      if (fem) s.push({ k: 'cadera', t: 'Mide tus caderas', d: 'Con los pies juntos, pasa la cinta por la parte más ancha de los glúteos.' });
+      s.push({ k: 'altura', t: 'Tu estatura', d: 'De pie contra la pared, sin zapatos, talones juntos y cabeza erguida. Pon un libro sobre la cabeza, marca con lápiz y mide hasta el suelo.' });
+      return s;
+    }
+    function nutriFatAvg(k) {
+      const v = (nutriFatDraft[k] || []).map(x => parseFloat(String(x).replace(',', '.'))).filter(x => x > 0);
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN;
+    }
+    function nutriNavyIn(fem, cuelloCm, abdCm, caderaCm, altCm) {
+      const i = x => x / 2.54;
+      if (fem) {
+        const x = i(abdCm) + i(caderaCm) - i(cuelloCm);
+        if (x <= 0) return NaN;
+        return 163.205 * Math.log10(x) - 97.684 * Math.log10(i(altCm)) - 78.387;
+      }
+      const x = i(abdCm) - i(cuelloCm);
+      if (x <= 0) return NaN;
+      return 86.010 * Math.log10(x) - 70.041 * Math.log10(i(altCm)) + 36.76;
+    }
+    function nutriFatInput(k, idx, el) {
+      if (!nutriFatDraft[k]) nutriFatDraft[k] = [];
+      nutriFatDraft[k][idx] = el.value;
+      const avg = nutriFatAvg(k);
+      const o = document.getElementById('nutriFatAvg');
+      if (o) o.textContent = isNaN(avg) ? '' : `Promedio: ${nutriComma(avg.toFixed(1))} cm`;
+    }
+    function nutriFatGo(d) {
+      const pr = nutriProfile();
+      const steps = nutriFatSteps(pr.sexo === 'Femenino');
+      if (d > 0 && nutriFatStep >= 1 && nutriFatStep <= steps.length) {
+        const st = steps[nutriFatStep - 1];
+        const avg = nutriFatAvg(st.k);
+        const lim = { cuello: [25, 65], abdomen: [50, 170], cadera: [60, 180], altura: [120, 230] }[st.k];
+        if (!(avg >= lim[0] && avg <= lim[1])) { showToast(`Escribe la medida en centímetros (entre ${lim[0]} y ${lim[1]})`); return; }
+      }
+      nutriFatStep = Math.max(0, Math.min(steps.length + 1, nutriFatStep + d));
+      renderNutrition();
+      window.scrollTo(0, 0);
+    }
+    function nutriFatStart() {
+      const pr = nutriProfile();
+      Object.keys(nutriFatDraft).forEach(k => delete nutriFatDraft[k]);
+      if (pr.est > 100) nutriFatDraft.altura = [String(pr.est)];
+      nutriFatMode = 'cinta';
+      nutriFatStep = 1;
+      renderNutrition();
+      window.scrollTo(0, 0);
+    }
+    function nutriFatHtml() {
+      const pr = nutriProfile();
+      const fem = pr.sexo === 'Femenino';
+      const steps = nutriFatSteps(fem);
+      const sexLine = `<p class="nutri-help">Según tu registro: <b>${fem ? 'Mujer' : 'Hombre'}</b>${fem ? ' (cuello, abdomen y cadera)' : ' (cuello y abdomen)'}.${pr.sexoSet ? '' : ' Si no es correcto, cámbialo en Cuenta.'}</p>`;
+      if (nutriFatStep >= 1 && nutriFatStep <= steps.length) {
+        const st = steps[nutriFatStep - 1];
+        const vals = nutriFatDraft[st.k] || [];
+        const avg = nutriFatAvg(st.k);
+        return `<div class="nutri-card">
+            <div class="nutri-steps">${steps.map((s, i) => `<i class="${i < nutriFatStep ? 'is-on' : ''}"></i>`).join('')}</div>
+            <p class="nutri-label">Paso ${nutriFatStep} de ${steps.length}</p>
+            <h3 class="nutri-h">${st.t}</h3>
+            <div class="nutri-ill-box">${NUTRI_FAT_SVG[st.k](fem)}</div>
+            <p class="nutri-help">${st.d}</p>
+            ${st.k === 'altura' ? '' : '<p class="nutri-help">Mide <b>3 veces</b> y anota cada toma: la app saca el promedio. La 2ª y 3ª son opcionales.</p>'}
+            <div class="nutri-form ${st.k === 'altura' ? '' : 'three'}">
+              ${(st.k === 'altura' ? [0] : [0, 1, 2]).map(i => `<label>${st.k === 'altura' ? 'Estatura (cm)' : `Toma ${i + 1} (cm)`}<input type="number" inputmode="decimal" step="0.5" value="${escapeHtml(vals[i] || '')}" oninput="nutriFatInput('${st.k}', ${i}, this)"></label>`).join('')}
+            </div>
+            <p id="nutriFatAvg" class="nutri-result">${isNaN(avg) || st.k === 'altura' ? '' : `Promedio: ${nutriComma(avg.toFixed(1))} cm`}</p>
+            <div class="nutri-nav-row">
+              <button type="button" class="nutri-btn-sec" onclick="nutriFatGo(-1)">‹ Atrás</button>
+              <button type="button" class="checkin-go" onclick="nutriFatGo(1)">${nutriFatStep === steps.length ? 'Ver resultado' : 'Siguiente ›'}</button>
+            </div>
+          </div>`;
+      }
+      if (nutriFatStep === steps.length + 1) {
+        const cu = nutriFatAvg('cuello'), ab = nutriFatAvg('abdomen'), ca = fem ? nutriFatAvg('cadera') : 0, al = nutriFatAvg('altura');
+        const pct = nutriNavyIn(fem, cu, ab, ca, al);
+        const ok = pct >= 3 && pct <= 60;
+        const i = x => nutriComma((x / 2.54).toFixed(1));
+        const formula = fem
+          ? `163,205 × log10(${i(ab)} + ${i(ca)} − ${i(cu)}) − 97,684 × log10(${i(al)}) − 78,387`
+          : `86,010 × log10(${i(ab)} − ${i(cu)}) − 70,041 × log10(${i(al)}) + 36,76`;
+        return `<div class="nutri-card">
+            <p class="nutri-label">Resultado</p>
+            ${ok ? `<div class="nutri-water-big"><b>${nutriComma(pct.toFixed(1))}%</b><span>de grasa corporal aproximada</span></div>` : '<p class="nutri-tag is-high">Las medidas no dan un resultado válido. Revisa que el abdomen sea mayor que el cuello y vuelve a medir.</p>'}
+            <ul class="nutri-list">
+              <li>Cuello: ${nutriComma(cu.toFixed(1))} cm · Abdomen: ${nutriComma(ab.toFixed(1))} cm${fem ? ` · Cadera: ${nutriComma(ca.toFixed(1))} cm` : ''} · Estatura: ${nutriComma(al.toFixed(1))} cm</li>
+            </ul>
+            <details class="nutri-more"><summary>🧮 Cómo se calcula</summary>
+              <p class="nutri-help">Fórmula de la Marina de EE.UU. para ${fem ? 'mujeres' : 'hombres'}, con las medidas en pulgadas (cm ÷ 2,54):</p>
+              <p class="nutri-formula">% grasa = ${formula}</p>
+              <p class="nutri-help">Es un dato aproximado (±3–4%). En jugadores muy musculosos puede marcar de más.</p>
+            </details>
+            <div class="nutri-nav-row">
+              <button type="button" class="nutri-btn-sec" onclick="nutriFatGo(-1)">‹ Corregir</button>
+              ${ok ? `<button type="button" class="checkin-go" onclick="nutriFatSave(${pct.toFixed(2)})">Guardar</button>` : ''}
+            </div>
+          </div>`;
+      }
+      // Pantalla inicial
+      const n = nutriData();
+      const range = NUTRI_FAT_RANGE[pr.role][pr.sexo];
+      const last = pr.last;
+      const prev = n.grasa.length > 1 ? n.grasa[n.grasa.length - 2] : null;
+      let status = '';
+      if (last && !pr.minor) {
+        if (last.pct < range[0]) status = '<p class="nutri-tag is-low">Bajo el rango habitual de tu puesto: no conviene bajar más. Come suficiente para rendir.</p>';
+        else if (last.pct > range[1]) status = '<p class="nutri-tag is-high">Sobre el rango habitual de tu puesto. Si quieres, elige la meta <b>Bajar grasa</b> en Día: de a poco, sin pasar hambre.</p>';
+        else status = '<p class="nutri-tag is-ok">Dentro del rango habitual de tu puesto. 👍</p>';
+      }
+      const pos = v => Math.max(0, Math.min(100, (v - 3) / 37 * 100));
+      const diff = last && prev ? Math.round((last.pct - prev.pct) * 10) / 10 : null;
+      return `
+        ${pr.minor ? '<p class="nutri-note">A tu edad el % de grasa cambia con el crecimiento. Úsalo solo como referencia y conversa con tu entrenador o un profesional antes de cambiar tu alimentación.</p>' : ''}
+        <div class="nutri-card">
+          ${last ? `<div class="nutri-water-big"><b>${nutriComma(last.pct)}%</b><span>${last.date.split('-').reverse().join('/')} · ${last.method === 'cinta' ? 'cinta métrica' : 'medido por profesional'}${diff !== null ? ` · ${diff > 0 ? '+' : ''}${nutriComma(diff)} vs anterior` : ''}</span></div>
+            <p class="nutri-help">Masa grasa ≈ ${nutriComma((pr.peso * last.pct / 100).toFixed(1))} kg · Masa magra ≈ ${nutriComma((pr.peso * (1 - last.pct / 100)).toFixed(1))} kg</p>
+            ${pr.minor ? '' : `<div class="nutri-range"><i class="band" style="left:${pos(range[0])}%;width:${pos(range[1]) - pos(range[0])}%"></i><i class="mark" style="left:${pos(last.pct)}%"></i></div>
+            <p class="nutri-help">Rango habitual en rugbistas ${pr.role === 'BACK' ? 'backs' : 'forwards'}${pr.sexo === 'Femenino' ? ' mujeres' : ''}: <b>${range[0]}–${range[1]}%</b>.</p>`}${status}`
+          : '<p class="nutri-help">Aún no tienes mediciones. Solo necesitas una cinta métrica de costura y 3 minutos.</p>'}
+        </div>
+        <div class="nutri-card">
+          <h3 class="nutri-h">Medir con cinta métrica</h3>
+          ${sexLine}
+          <div class="nutri-ill-row">${['cuello', 'abdomen'].concat(pr.sexo === 'Femenino' ? ['cadera'] : []).concat(['altura']).map((k, i) => `<div><span>Paso ${i + 1}</span>${NUTRI_FAT_SVG[k](pr.sexo === 'Femenino')}</div>`).join('')}</div>
+          <ul class="nutri-list">
+            <li>Mide en la mañana, en ayunas y con la piel descubierta.</li>
+            <li>La cinta toca la piel pero no la aprieta (no debe dejar marca).</li>
+            <li>Toma cada medida 3 veces: la app usa el promedio.</li>
+            <li>Repite cada 4 semanas, en las mismas condiciones.</li>
+          </ul>
+          <button type="button" class="checkin-go" onclick="nutriFatStart()">📏 Empezar medición</button>
+          <details class="nutri-more"><summary>🩺 Ya tengo mi % medido por un profesional</summary>
+            <div class="nutri-form"><label>% de grasa (pliegues o bioimpedancia)<input id="nutriFatPct" type="number" inputmode="decimal" step="0.1" min="3" max="60"></label></div>
+            <button type="button" class="nutri-btn-sec" onclick="nutriFatSavePro()">Guardar</button>
+          </details>
+        </div>
+        ${n.grasa.length ? `<div class="nutri-card"><h3 class="nutri-h">Historial</h3><ul class="nutri-hist">${n.grasa.slice().reverse().slice(0, 12).map((g, i) => {
+          const idx = n.grasa.length - 1 - i;
+          return `<li><span>${g.date.split('-').reverse().join('/')}</span><b>${nutriComma(g.pct)}%</b><span>${g.peso ? nutriComma(g.peso) + ' kg' : ''}</span><button type="button" class="nutri-del" onclick="nutriFatDelete(${idx})" aria-label="Borrar medición">✕</button></li>`;
+        }).join('')}</ul></div>` : ''}`;
+    }
+    function nutriFatStore(rec) {
+      const n = nutriData();
+      const i = n.grasa.findIndex(g => g.date === rec.date);
+      if (i >= 0) n.grasa[i] = rec; else n.grasa.push(rec);
+      n.grasa.sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+      showToast(`% de grasa guardado: ${nutriComma(rec.pct)}%`);
+      nutriFatStep = 0;
+      renderNutrition();
+      window.scrollTo(0, 0);
+    }
+    function nutriFatSave(pct) {
+      const pr = nutriProfile();
+      const fem = pr.sexo === 'Femenino';
+      const al = nutriFatAvg('altura');
+      if (al > 100 && !(pr.est > 100)) appState.userData.estatura = Math.round(al);
+      nutriFatStore({ date: nutriTodayIso(), method: 'cinta', pct: Math.round(pct * 10) / 10, peso: pr.peso || null,
+        cuello: +nutriFatAvg('cuello').toFixed(1), abdomen: +nutriFatAvg('abdomen').toFixed(1), cadera: fem ? +nutriFatAvg('cadera').toFixed(1) : null, estatura: +al.toFixed(1), sexo: pr.sexo });
+    }
+    function nutriFatSavePro() {
+      const pct = parseFloat(String(document.getElementById('nutriFatPct')?.value || '').replace(',', '.'));
+      if (!(pct >= 3 && pct <= 60)) { showToast('Escribe un % entre 3 y 60'); return; }
+      nutriFatStore({ date: nutriTodayIso(), method: 'pro', pct: Math.round(pct * 10) / 10, peso: nutriProfile().peso || null });
+    }
+    function nutriFatDelete(i) {
+      const n = nutriData();
+      if (!n.grasa[i] || !confirm('¿Borrar esta medición?')) return;
+      n.grasa.splice(i, 1);
+      saveState();
+      renderNutrition();
+    }
+
+    // ---------- Suplementos: solo cuando aplican ----------
+    function setNutriQ(k, v) { nutriData().q[k] = v; saveState(); renderNutrition(); }
+    function nutriSuppHtml() {
+      const pr = nutriProfile();
+      const n = nutriData();
+      const q = n.q;
+      const goal = NUTRI_GOALS[n.meta] ? n.meta : 'mantener';
+      const w = pr.peso || 80;
+      const qs = [
+        ['pescado', '¿Comes pescado (jurel, sardina, salmón) 2 veces por semana?'],
+        ['proteina', '¿Alcanzas tu proteína con comida (proteína en cada comida)?'],
+        ['fruta', '¿Comes 2 o más frutas al día?'],
+        ['calambres', '¿Tienes calambres seguido o duermes mal?'],
+        ['sol', '¿Te da el sol a diario (brazos y cara, 15 minutos)?']
+      ];
+      const yn = (k) => `<div class="nutri-chips two">${[['si', 'Sí'], ['no', 'No']].map(([v, l]) => `<button type="button" class="nutri-chip ${q[k] === v ? 'is-on' : ''}" onclick="setNutriQ('${k}','${v}')">${l}</button>`).join('')}</div>`;
+      const S = (st) => ({ sug: ['is-sug', 'Sugerido para ti'], opt: ['is-opt', 'Opcional'], no: ['is-no', 'No lo necesitas'], ban: ['is-ban', 'No recomendado'] })[st];
+      const minor = pr.minor;
+      const items = [
+        { n: 'Proteína en polvo (whey)', ico: '🥤',
+          st: minor ? 'no' : q.proteina === 'no' ? 'sug' : q.proteina === 'si' ? 'no' : 'opt',
+          why: minor ? 'A tu edad la comida alcanza: leche, yogur, huevos y quesillo.' : 'Solo es comida práctica: sirve si no alcanzas la proteína con tus comidas.',
+          dose: '1 medida (20–30 g de proteína) después de entrenar o como colación.',
+          tip: 'Alternativa barata: 2 tazas de leche, o 1 yogur + 2 huevos duros.' },
+        { n: 'Creatina monohidrato', ico: '⚡',
+          st: minor ? 'ban' : goal === 'ganar' ? 'sug' : 'opt',
+          why: 'El suplemento con más respaldo para fuerza y potencia (scrum, tackle, sprints cortos). Útil si entrenas pesas 2+ veces por semana.',
+          dose: '3–5 g al día, todos los días (también en descanso), con agua o jugo. No hace falta "fase de carga".',
+          tip: 'Puede subir 1–2 kg de peso por agua en el músculo: es normal. Bebe agua. Si tienes problemas renales, consulta antes.' },
+        { n: 'Omega-3', ico: '🐟',
+          st: q.pescado === 'no' ? (minor ? 'opt' : 'sug') : q.pescado === 'si' ? 'no' : 'opt',
+          why: 'Ayuda a la recuperación y a la salud del corazón. Si comes pescado 2 veces por semana, no lo necesitas.',
+          dose: minor ? 'Mejor jurel o sardinas 2 veces por semana.' : '1–2 g de EPA + DHA al día, con una comida.',
+          tip: 'Primero la comida: ½ tarro de jurel 2 veces por semana. Si tomas anticoagulantes, consulta.' },
+        { n: 'Vitamina C', ico: '🍊',
+          st: q.fruta === 'si' ? 'no' : q.fruta === 'no' ? 'opt' : 'opt',
+          why: 'Con 2 frutas al día ya tienes suficiente. Puede ayudar a acortar resfríos en semanas de mucha carga.',
+          dose: '250–500 mg al día, en invierno o semanas de mucho entrenamiento.',
+          tip: 'Más de 1 g al día no ayuda y puede frenar las mejoras del entrenamiento. Naranja, kiwi y pimentón la aportan.' },
+        { n: 'Magnesio', ico: '🌙',
+          st: q.calambres === 'no' ? 'no' : 'opt',
+          why: 'Solo si tienes calambres seguido, duermes mal o comes pocas legumbres, frutos secos y avena.',
+          dose: minor ? 'Primero la comida: legumbres, maní, avena y plátano.' : '200–300 mg al día (citrato o glicinato), en la noche.',
+          tip: 'En exceso suelta el estómago. Si tienes problemas renales, consulta. Los calambres también vienen de falta de agua y sal.' },
+        { n: 'Vitamina D', ico: '☀️',
+          st: q.sol === 'si' ? 'no' : 'opt',
+          why: 'En otoño e invierno, con poco sol, muchos quedan bajos. Lo ideal es un examen de sangre antes.',
+          dose: '1.000–2.000 UI al día con una comida, en meses de poco sol.',
+          tip: 'Pregunta a tu médico por el examen de vitamina D si te sientes cansado o te enfermas seguido.' },
+        { n: 'Cafeína (café)', ico: '☕',
+          st: minor ? 'ban' : 'opt',
+          why: 'Puede mejorar la potencia y la concentración en el partido.',
+          dose: `≈ ${Math.round(w * 3 / 10) * 10} mg (3 mg por kilo) unos 60 minutos antes. Una taza de café cargado tiene unos 100 mg.`,
+          tip: 'Pruébala primero en un entrenamiento. No la uses en la tarde-noche: afecta el sueño. Evita las bebidas energéticas.' },
+        { n: 'Bebida isotónica', ico: '🧃',
+          st: 'opt',
+          why: 'Solo para sesiones de más de 60–90 minutos, con calor o en el partido. En el gimnasio basta el agua.',
+          dose: '400–800 ml por hora, en sorbos.',
+          tip: 'Casera: 1 litro de agua + 2 cucharadas de azúcar + 1 pizca de sal + jugo de 1 limón o naranja.' }
+      ];
+      return `
+        <div class="nutri-card nutri-flex"><b>Primero la comida</b>
+          <p>Los suplementos no reemplazan comer bien y dormir. Ninguno es obligatorio: la app te sugiere alguno solo cuando tus respuestas lo justifican.${minor ? ' <br><b>Menores de 18:</b> sin suplementos salvo indicación médica; la comida alcanza.' : ''}</p></div>
+        <div class="nutri-card">
+          <h3 class="nutri-h">Responde para personalizar</h3>
+          ${qs.map(([k, t]) => `<div class="nutri-q"><p>${t}</p>${yn(k)}</div>`).join('')}
+        </div>
+        ${items.map(it => { const [cls, lab] = S(it.st); return `<details class="nutri-supp ${cls}" ${it.st === 'sug' ? 'open' : ''}><summary><span class="ico" aria-hidden="true">${it.ico}</span><span class="nm">${it.n}</span><span class="badge">${lab}</span></summary>
+          <p><b>¿Para qué?</b> ${it.why}</p>${it.st === 'ban' ? '<p><b>No lo uses</b> antes de los 18 años.</p>' : `<p><b>Cómo:</b> ${it.dose}</p>`}<p><b>Ojo:</b> ${it.tip}</p></details>`; }).join('')}
+        <div class="nutri-note">⚠️ Si juegas competencias federadas, compra suplementos con sello antidopaje (por ejemplo <b>Informed Sport</b> o <b>NSF Certified for Sport</b>): algunos productos vienen contaminados con sustancias prohibidas.</div>`;
+    }
+
+    // ---------- Puntos de entrada en Rutina y Cuenta ----------
+    function nutriEntryLine() {
+      const iso = nutriTodayIso();
+      const pl = nutriPlan(nutriDayType(iso));
+      if (!pl) return '';
+      const drunk = (nutriData().agua[iso] || 0) * 0.25;
+      return `<button type="button" class="nutri-entry" onclick="nutriSelDate=null;openNutrition('hoy')">
+        <span class="nutri-entry-ico" aria-hidden="true">🍽️</span>
+        <span class="nutri-entry-txt"><b>Alimentación de hoy</b><span>${pl.day.ico} ${pl.day.label} · 💧 ${nutriComma(drunk)}/${nutriComma(pl.water)} L</span></span>
+        <span aria-hidden="true">›</span></button>`;
+    }
+    function renderNutriCard() {
+      const el = document.getElementById('nutriCard');
+      if (!el) return;
+      const last = nutriData().grasa.slice(-1)[0];
+      el.innerHTML = `<button type="button" class="link-row" onclick="openNutrition('hoy')"><span>🍽️ Alimentación e hidratación</span><span aria-hidden="true">›</span></button>
+        <button type="button" class="link-row" onclick="openNutrition('grasa')"><span>📏 % de grasa${last ? ` · ${nutriComma(last.pct)}%` : ' · medir'}</span><span aria-hidden="true">›</span></button>`;
+    }
+    if (typeof renderBitacora === 'function') {
+      const renderBitacoraNutri = renderBitacora;
+      renderBitacora = function() {
+        const r = renderBitacoraNutri.apply(this, arguments);
+        try {
+          const box = document.getElementById('bitacoraCardsContainer');
+          if (box && box.children.length && !box.querySelector('.nutri-entry')) box.insertAdjacentHTML('afterbegin', nutriEntryLine());
+        } catch (e) { console.error(e); }
+        return r;
+      };
+    }
+    if (typeof switchTab === 'function') {
+      const switchTabNutri = switchTab;
+      switchTab = function(t) {
+        const r = switchTabNutri.apply(this, arguments);
+        try { if (t === 'datos') renderNutriCard(); } catch (e) {}
+        try { updateSideNavUser(); } catch (e) {}
+        return r;
+      };
+    }
+
+    // ---------- Menú lateral desplegable ----------
+    function openSideNav() {
+      const nav = document.getElementById('sideNav');
+      const bd = document.getElementById('sideNavBackdrop');
+      if (!nav) return;
+      updateSideNavUser();
+      nav.classList.add('is-open');
+      if (bd) bd.removeAttribute('hidden');
+      document.body.classList.add('side-open');
+      const b = document.getElementById('sideNavBtn');
+      if (b) b.setAttribute('aria-expanded', 'true');
+    }
+    function closeSideNav() {
+      const nav = document.getElementById('sideNav');
+      const bd = document.getElementById('sideNavBackdrop');
+      if (nav) nav.classList.remove('is-open');
+      if (bd) bd.setAttribute('hidden', '');
+      document.body.classList.remove('side-open');
+      const b = document.getElementById('sideNavBtn');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    }
+    function toggleSideNav() {
+      const nav = document.getElementById('sideNav');
+      if (nav && nav.classList.contains('is-open')) closeSideNav(); else openSideNav();
+    }
+    function updateSideNavUser() {
+      const el = document.getElementById('sideNavUser');
+      if (!el || !appState || !appState.userData) return;
+      const u = appState.userData;
+      const pos = typeof getUserPositions === 'function' ? getUserPositions() : [];
+      const name = (u.nombre || '').trim();
+      el.textContent = [name, pos.length && typeof RUGBY_POSITIONS !== 'undefined' ? `#${pos[0]} ${RUGBY_POSITIONS[pos[0]].name}` : (u.rolGrupo === 'BACK' ? 'Back' : 'Forward')].filter(Boolean).join(' · ');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSideNav(); });
     // ==========================================
     // CUENTAS DE USUARIO Y NUBE (servidor propio en Google Apps Script, igual que MIPER)
     // Sin dirección de servidor la app funciona como siempre: todo queda en el teléfono.
