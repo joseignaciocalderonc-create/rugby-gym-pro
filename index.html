@@ -5099,8 +5099,12 @@
         const adapted = getAdaptedVariant(slot, appState.selectedVariants[slot.slotId]);
         appState.customBaseWeights[slot.slotId] = adapted.peso;
 
-        [1, 2, 3, 4].forEach(w => {
+        // La semana suave se recalcula solo si ya existe; lo que ya se hizo (series marcadas) no se toca
+        [1, 2, 3, 4, 5].forEach(w => {
+          if (w === 5 && !appState.bitacora?.[slot.slotId]?.[5]) return;
           const entry = getLogEntry(slot.slotId, w);
+          const started = Array.isArray(entry.setsDone) && entry.setsDone.some(Boolean);
+          if (started) return;
           if (!entry.manual) {
             const sug = suggestWeekWeight(slot.slotId, w, adapted.peso);
             entry.peso = sug.peso;
@@ -14688,7 +14692,8 @@
       keys.forEach(date => {
         Object.entries(h[date] || {}).forEach(([id, it]) => {
           if (!it || !(it.d > 0) || !(it.kg > 0) || it.sw) return;
-          (per[id] = per[id] || { n: it.n || id, pts: [] }).pts.push({ date, p: it.kg });
+          const key = id + '|' + (it.n || '');
+          (per[key] = per[key] || { n: it.n || id, id, pts: [] }).pts.push({ date, p: it.kg });
         });
       });
       const spark = pts => {
@@ -14698,7 +14703,7 @@
         return `<svg class="hist-spark" viewBox="0 0 60 20" aria-hidden="true"><polyline points="${ps.map((p, i) => `${(i / (ps.length - 1)) * 58 + 1},${y(p.p).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       };
       const rows = Object.entries(per)
-        .sort((a, b) => (cyIsMain(b[0]) - cyIsMain(a[0])) || b[1].pts.length - a[1].pts.length)
+        .sort((a, b) => (cyIsMain(b[1].id) - cyIsMain(a[1].id)) || b[1].pts.length - a[1].pts.length)
         .slice(0, 8)
         .map(([id, o]) => {
           const f = o.pts[0], l = o.pts[o.pts.length - 1];
@@ -14900,6 +14905,127 @@
             Object.values(appState.history[k] || {}).forEach(it => { if (it && it.d > 0) { sh += it.d; st += it.t || it.d; vol += it.vol || 0; } });
           });
           if (st) { r.seriesHechas = sh; r.seriesTotales = st; r.volumen = vol; }
+        } catch (e) {}
+        return r;
+      };
+    }
+
+    // =====================================================================
+    // Cada variante guarda su propio registro: si el dolor cambia el ejercicio por otro,
+    // los pesos de uno no pisan los del otro (y al volver, cada uno sigue donde iba).
+    // =====================================================================
+    {
+      const getLogEntryCY = getLogEntry;
+      getLogEntry = function(slotId, weekNum) {
+        try {
+          if (!appState.bitacoraVi) appState.bitacoraVi = {};
+          if (!appState.bitacora) appState.bitacora = {};
+          const cur = appState.selectedVariants?.[slotId] || 0;
+          const prev = appState.bitacoraVi[slotId];
+          if (prev === undefined) appState.bitacoraVi[slotId] = cur;
+          else if (prev !== cur) {
+            if (!appState.bitacoraAlt) appState.bitacoraAlt = {};
+            if (!appState.bitacoraAlt[slotId]) appState.bitacoraAlt[slotId] = {};
+            if (appState.bitacora[slotId]) appState.bitacoraAlt[slotId][prev] = appState.bitacora[slotId];
+            appState.bitacora[slotId] = appState.bitacoraAlt[slotId][cur] || {};
+            delete appState.bitacoraAlt[slotId][cur];
+            appState.bitacoraVi[slotId] = cur;
+          }
+        } catch (e) {}
+        return getLogEntryCY.apply(this, arguments);
+      };
+      // Al empezar un ciclo nuevo, los registros guardados de otras variantes también se limpian
+      const newCycleCY = newCycle;
+      newCycle = function() { const r = newCycleCY.apply(this, arguments); appState.bitacoraAlt = {}; appState.bitacoraVi = {}; return r; };
+    }
+
+    // =====================================================================
+    // Tope a la subida de pesos: cada ejercicio tiene un máximo razonable según su tipo,
+    // tu peso corporal y tu nivel. Al llegar, se suben repeticiones en vez de kilos.
+    // =====================================================================
+    const CAP_RULES = [
+      // [patrón del nombre, tipo, factor sobre el peso corporal (por mano en mancuernas) por nivel P/I/A]
+      [/bal[oó]n medicinal|med ?ball/i, 'fixed'],
+      [/curl|b[ií]ceps|tr[ií]ceps|elevaci[oó]n(es)? lateral|face pull|pallof/i, 'bw', [0.15, 0.2, 0.25]],
+      [/caj[oó]n|step|zancada|b[uú]lgara|split|lunge|estocada/i, 'bw', [0.25, 0.35, 0.45]],
+      [/goblet|swing|kettlebell|pesa rusa/i, 'bw', [0.35, 0.45, 0.55]],
+      [/landmine|unilateral|una mano|mancuerna/i, 'bw', [0.3, 0.4, 0.5]],
+      [/encogimiento|farmer|shrug/i, 'bw', [0.6, 0.8, 1.0]],
+      [/peso muerto|deadlift|rdl|rumano/i, 'bw', [1.4, 1.8, 2.2]],
+      [/hip thrust|puente de gl[uú]teo/i, 'bw', [1.6, 2.0, 2.5]],
+      [/prensa|hack|p[eé]ndulo|belt squat/i, 'bw', [2.2, 2.8, 3.4]],
+      [/sentadilla|squat/i, 'bw', [1.2, 1.6, 2.0]],
+      [/press banca|press de banca|bench/i, 'bw', [0.9, 1.15, 1.4]],
+      [/press|empuje|remo|jal[oó]n|dominada/i, 'bw', [0.8, 1.0, 1.25]]
+    ];
+    const CAP_GROWTH = { PRINCIPIANTE: 1.8, INTERMEDIO: 1.45, AVANZADO: 1.25 };
+    function weightCap(slotId) {
+      try {
+        const slot = findSlot(slotId);
+        if (!slot) return null;
+        const vi = appState.selectedVariants?.[slotId] || 0;
+        const v0 = getAdaptedVariantCY(slot, vi);
+        const base = parseFloat(v0.peso) || 0;
+        if (!(base > 0)) return null;
+        const name = String(v0.nombre || '');
+        const rule = CAP_RULES.find(r => r[0].test(name));
+        if (rule && rule[1] === 'fixed') return { cap: base, fixed: true, base };
+        const lv = appState?.userData?.nivelGym || 'INTERMEDIO';
+        const li = lv === 'PRINCIPIANTE' ? 0 : lv === 'AVANZADO' ? 2 : 1;
+        let cap = Math.max(base * (CAP_GROWTH[lv] || 1.45), base + Math.min(10, base / 2));
+        const bw = parseFloat(appState?.userData?.pesoActual) || 0;
+        if (rule && bw > 0) cap = Math.min(cap, Math.max(base, bw * rule[2][li]));
+        return { cap: Math.max(base, cyRound(cap)), fixed: false, base };
+      } catch (e) { return null; }
+    }
+    {
+      const suggestWeekWeightCAP = suggestWeekWeight;
+      suggestWeekWeight = function(slotId, weekNum, basePeso) {
+        const r = suggestWeekWeightCAP.apply(this, arguments);
+        try {
+          const c = weightCap(slotId);
+          if (c && r && r.peso > c.cap) {
+            const u = typeof unitFor === 'function' ? unitFor(slotId) : 'kg';
+            return Object.assign({}, r, { peso: c.cap, carry: false, note: c.fixed
+              ? 'Balón medicinal: mismo peso siempre. Progresa lanzando más rápido y más lejos.'
+              : `Llegaste al tope recomendado (${fmtTarget(c.cap, u, true)}): suma una repetición por serie en vez de subir peso.` });
+          }
+        } catch (e) {}
+        return r;
+      };
+      const getAdaptedVariantCAP = getAdaptedVariant;
+      getAdaptedVariant = function(slot, vIdx) {
+        const v = getAdaptedVariantCAP.apply(this, arguments);
+        try {
+          if (!slot || !v || !(parseFloat(v.peso) > 0)) return v;
+          if (!(appState?.cycle?.bump?.[slot.slotId + '|' + (vIdx || 0)])) return v;
+          if ((appState.selectedVariants?.[slot.slotId] || 0) !== (vIdx || 0)) return v;
+          const c = weightCap(slot.slotId);
+          if (c && v.peso > c.cap) return Object.assign({}, v, { peso: c.cap });
+        } catch (e) {}
+        return v;
+      };
+    }
+    // El ciclo nuevo no suma kilos a lo que ya está en su tope (ni al balón medicinal)
+    {
+      const newCycleCAP = newCycle;
+      newCycle = function() {
+        const r = newCycleCAP.apply(this, arguments);
+        try {
+          const b = appState.cycle?.bump || {};
+          Object.keys(b).forEach(key => {
+            const [slotId, vi] = key.split('|');
+            const slot = findSlot(slotId);
+            if (!slot) return;
+            const base = parseFloat(getAdaptedVariantCY(slot, parseInt(vi, 10) || 0).peso) || 0;
+            const name = String(getAdaptedVariantCY(slot, parseInt(vi, 10) || 0).nombre || '');
+            if (/bal[oó]n medicinal/i.test(name) || !(base > 0)) { delete b[key]; return; }
+            const save = appState.selectedVariants?.[slotId];
+            appState.selectedVariants[slotId] = parseInt(vi, 10) || 0;
+            const c = weightCap(slotId);
+            appState.selectedVariants[slotId] = save;
+            if (c && base + b[key] > c.cap) b[key] = Math.max(0, cyRound(c.cap - base));
+          });
         } catch (e) {}
         return r;
       };
