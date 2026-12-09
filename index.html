@@ -2898,7 +2898,7 @@
           </select></label>
         <label class="opt-row"><span>Reloj flotante al descansar</span><input type="checkbox" id="optFloatClock" checked onchange="setSoundOption('floatClockOff', this.checked)"></label>
         <label class="opt-row"><span>No cortar mi música (Spotify, YouTube…)</span><input type="checkbox" id="optKeepMusic" checked onchange="setSoundOption('musicCut', this.checked)"></label>
-        <p class="backup-status">Activado (recomendado): tu música sigue sonando y el silbato suena encima. Desactívalo solo si quieres que el silbato suene con la pantalla apagada (eso pausa la música).</p>
+        <p class="backup-status">Activado (recomendado): la app no usa el audio del teléfono, así tu música nunca se detiene. El fin del descanso se avisa con vibración y en pantalla. Desactívalo solo si quieres clics y silbato (en Android eso pausa la música).</p>
         <p id="floatClockNote" class="backup-status"></p>
         <p class="backup-status">Al terminar la cuenta regresiva suena un silbato como el de un try y el teléfono vibra. En "Silencio" solo vibra. El nivel se suma al volumen multimedia del teléfono.</p>
       </div>
@@ -15665,6 +15665,234 @@
         if (!setupOpen && u.nivelGym) switchTab('inicio');
       } catch (e) { console.error(e); }
     }, 60));
+    // =====================================================================
+    // 1) Música: con "No cortar mi música" la app no toca el audio del teléfono
+    //    (los clics y el silbato con Web Audio le quitaban el audio a Spotify/YouTube en Android)
+    // =====================================================================
+    function keepMusicOn() { return !(appState && appState.musicCut === true); }
+    {
+      const getAudioCtxSF = getAudioCtx;
+      getAudioCtx = function() {
+        if (keepMusicOn()) {
+          try { if (rpAudioCtx && rpAudioCtx.state !== 'closed') { rpAudioCtx.close(); } } catch (e) {}
+          rpAudioCtx = null;
+          return null;
+        }
+        return getAudioCtxSF.apply(this, arguments);
+      };
+      // El reloj flotante es un video sin sonido: se marca como mudo para que nunca pida el audio
+      const enterRestPipSF = enterRestPip;
+      enterRestPip = function() {
+        try { const v = document.getElementById('restPipVideo'); if (v) { v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); } } catch (e) {}
+        return enterRestPipSF.apply(this, arguments);
+      };
+      // Aviso a los 3 segundos y al final con vibración (sin sonido)
+      const timerTickSF = timerTick;
+      timerTick = function() {
+        const before = timerSeconds;
+        const r = timerTickSF.apply(this, arguments);
+        try { if (keepMusicOn() && timerRunning && before > 3 && timerSeconds <= 3 && timerSeconds > 0 && navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+        return r;
+      };
+    }
+
+    // =====================================================================
+    // 3) Datos seguros: copia de seguridad continua en el teléfono y recuperación automática
+    // =====================================================================
+    const SAFE_KEY = 'RGP_SAFE_COPY_V1';
+    function stateScore(st) {
+      try {
+        if (!st || !st.userData || !GYM_LEVELS[st.userData.nivelGym]) return 0;
+        let n = 1;
+        n += Object.keys(st.history || {}).length * 10;
+        Object.values(st.bitacora || {}).forEach(w => Object.values(w || {}).forEach(e => { if (e && Array.isArray(e.setsDone)) n += e.setsDone.filter(Boolean).length; }));
+        return n;
+      } catch (e) { return 0; }
+    }
+    let safeLastAt = 0;
+    function writeSafeCopy(force) {
+      try {
+        if (!force && Date.now() - safeLastAt < 20000) return;
+        if (!stateScore(appState)) return;
+        const copy = JSON.parse(JSON.stringify(appState));
+        if (copy.userData) { copy.userData.bannerImage = ''; copy.userData.profileImage = ''; }
+        localStorage.setItem(SAFE_KEY, JSON.stringify({ at: Date.now(), score: stateScore(copy), data: copy }));
+        safeLastAt = Date.now();
+      } catch (e) {}
+    }
+    function readSafeCopy() { try { const x = JSON.parse(localStorage.getItem(SAFE_KEY) || 'null'); return x && x.data ? x : null; } catch (e) { return null; } }
+    {
+      const saveStateSF = saveState;
+      saveState = function() {
+        const r = saveStateSF.apply(this, arguments);
+        writeSafeCopy(false);
+        return r;
+      };
+    }
+    // Al cerrar o salir de la app, se guarda todo de inmediato
+    ['pagehide', 'beforeunload'].forEach(ev => window.addEventListener(ev, () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); writeSafeCopy(true); } catch (e) {} }));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); writeSafeCopy(true); } catch (e) {} } });
+
+    // Si al abrir la app los datos vienen vacíos o dañados, se recupera la última copia buena (sin pedir nada)
+    {
+      const loadStateSF = loadState;
+      loadState = function() {
+        let raw = null;
+        try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        const r = loadStateSF.apply(this, arguments);
+        try {
+          const safe = readSafeCopy();
+          const cur = stateScore(appState);
+          if (safe && safe.score > 0 && cur === 0) {
+            if (raw) { try { localStorage.setItem('RGP_BROKEN_' + Date.now(), raw.slice(0, 400000)); } catch (e) {} }
+            appState = safe.data;
+            try { normalizeState(); } catch (e) { console.error(e); }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            window.__rgpRecovered = true;
+          }
+        } catch (e) { console.error(e); }
+        return r;
+      };
+    }
+    window.addEventListener('load', () => setTimeout(() => { if (window.__rgpRecovered) showToast('Recuperamos tus datos y tu progreso'); else writeSafeCopy(true); }, 900));
+
+    // La nube nunca reemplaza datos del teléfono que tienen más avance
+    if (typeof applyCloudState === 'function') {
+      const applyCloudStateSF = applyCloudState;
+      applyCloudState = function(json, remoteAt) {
+        try {
+          const incoming = JSON.parse(json);
+          if (stateScore(incoming) < stateScore(appState)) {
+            writeSafeCopy(true);
+            try { setCloudLocal({ savedAt: Date.now() }); if (typeof pushCloud === 'function') pushCloud(); } catch (e) {}
+            return false;
+          }
+        } catch (e) { return false; }
+        return applyCloudStateSF.apply(this, arguments);
+      };
+    }
+
+    // =====================================================================
+    // 2) Re-evaluación: si bajaste el peso o no llegaste a las repeticiones,
+    //    la próxima sesión parte desde lo que de verdad lograste y desde ahí vuelve a subir
+    // =====================================================================
+    function repsTarget(repsTxt) { const m = String(repsTxt || '').match(/\d+/); return m ? parseInt(m[0], 10) : 0; }
+    function reevalOf(slotId, entry) {
+      try {
+        if (!entry || !Array.isArray(entry.setsDone) || !entry.setsDone.some(Boolean)) return null;
+        const slot = findSlot(slotId);
+        if (!slot) return null;
+        const vi = appState.selectedVariants?.[slotId] || 0;
+        const v = getAdaptedVariant(slot, vi);
+        if (String(v.nombre || '').includes('+') || !(parseFloat(entry.peso) > 0)) return null;
+        const target = repsTarget(v.reps);
+        if (!target) return null;
+        const sug = parseFloat(entry.pesoSug != null ? entry.pesoSug : entry.peso) || 0;
+        const sets = [];
+        entry.setsDone.forEach((d, i) => {
+          if (!d) return;
+          const kg = setWeightKg(entry, i);
+          const rr = Array.isArray(entry.setReps) && entry.setReps[i] != null && entry.setReps[i] !== '' ? repsTarget(entry.setReps[i]) : target;
+          sets.push({ kg, reps: rr });
+        });
+        if (!sets.length) return null;
+        const missed = sets.some(s => s.reps < target) || sets.some(s => s.kg > 0 && s.kg < sug - 0.01);
+        if (!missed) return { ok: true };
+        const good = sets.filter(s => s.reps >= target && s.kg > 0).map(s => s.kg);
+        let kg;
+        if (good.length) kg = Math.max(...good);
+        else {
+          const top = sets.reduce((a, s) => (s.kg > a.kg ? s : a), sets[0]);
+          kg = top.kg * Math.max(0.6, top.reps / target);
+        }
+        kg = Math.max(2.5, Math.floor(kg / 2.5) * 2.5);
+        return { ok: false, kg, target, vi };
+      } catch (e) { return null; }
+    }
+    function reevalSlot(slotId, weekNum) {
+      const entry = appState.bitacora?.[slotId]?.[weekNum];
+      const r = reevalOf(slotId, entry);
+      if (!r) return;
+      if (!appState.reeval) appState.reeval = {};
+      const key = slotId + '|' + (appState.selectedVariants?.[slotId] || 0);
+      if (r.ok) {
+        if (appState.reeval[key] && setWeightKg(entry, 0) >= appState.reeval[key].kg) delete appState.reeval[key];
+      } else {
+        appState.reeval[key] = { kg: r.kg, reps: r.target, date: dateKey(), week: weekNum };
+      }
+      // Las semanas que vienen (aún sin empezar) se recalculan desde lo que pasó en esta
+      const slot = findSlot(slotId);
+      const base = slot ? (parseFloat(getAdaptedVariant(slot, appState.selectedVariants?.[slotId] || 0).peso) || 0) : 0;
+      for (let w = weekNum + 1; w <= 5; w++) {
+        const e = appState.bitacora?.[slotId]?.[w];
+        if (!e || e.manual || (Array.isArray(e.setsDone) && e.setsDone.some(Boolean))) continue;
+        const s = suggestWeekWeight(slotId, w, base);
+        if (!s || !(s.peso > 0)) continue;
+        e.peso = s.peso; e.pesoSug = s.peso; e.autoNote = s.note || ''; delete e.setPeso;
+      }
+    }
+    {
+      // Después de cada serie, peso o repeticiones anotadas, y al concluir el día
+      ['toggleGravlSetCheck', 'setWeightFromInput', 'setRepsFromInput', 'saveCloseDay'].forEach(name => {
+        if (typeof window[name] !== 'function') return;
+        const orig = window[name];
+        window[name] = function(slotId, weekNum) {
+          const r = orig.apply(this, arguments);
+          try {
+            if (name === 'saveCloseDay') {
+              const day = getWeekPlan().find(d => d.code === currentLogDay);
+              (day ? day.slots : []).forEach(s => reevalSlot(s.slotId, currentLogWeek));
+            } else if (typeof slotId === 'string') reevalSlot(slotId, typeof weekNum === 'number' ? weekNum : currentLogWeek);
+            saveState(false);
+          } catch (e) {}
+          return r;
+        };
+      });
+      // La semana siguiente parte desde lo logrado (no desde lo que se sugería)
+      const suggestWeekWeightSF = suggestWeekWeight;
+      suggestWeekWeight = function(slotId, weekNum, basePeso) {
+        const r = suggestWeekWeightSF.apply(this, arguments);
+        try {
+          const key = slotId + '|' + (appState.selectedVariants?.[slotId] || 0);
+          const re = appState.reeval?.[key];
+          const prev = weekNum > 1 ? appState.bitacora?.[slotId]?.[weekNum - 1] : null;
+          const pr = prev ? reevalOf(slotId, prev) : null;
+          // La semana anterior no se logró como se sugería: se repite el peso con el que sí se cumplió
+          if (pr && pr.ok === false && r) {
+            return Object.assign({}, r, { peso: pr.kg, carry: false, note: `Re-evaluado con tu última sesión: ${String(pr.kg).replace('.', ',')} kg es el peso con el que cumples las ${pr.target} repeticiones. Repítelo y, cuando completes todo, vuelve a subir.` });
+          }
+          const limit = re && !(prev && pr && pr.ok) ? re.kg : null;
+          if (limit != null && r && r.peso > limit) {
+            return Object.assign({}, r, { peso: limit, carry: false, note: `Re-evaluado con tu última sesión: ${String(limit).replace('.', ',')} kg es el peso con el que lograste las ${re ? re.reps : (pr && pr.target) || ''} repeticiones. Desde aquí vuelves a subir.` });
+          }
+        } catch (e) {}
+        return r;
+      };
+      // El ciclo nuevo también parte desde la re-evaluación
+      const getAdaptedVariantSF = getAdaptedVariant;
+      getAdaptedVariant = function(slot, vIdx) {
+        const v = getAdaptedVariantSF.apply(this, arguments);
+        try {
+          const re = appState?.reeval?.[slot.slotId + '|' + (vIdx || 0)];
+          if (re && parseFloat(v.peso) > re.kg) return Object.assign({}, v, { peso: re.kg });
+        } catch (e) {}
+        return v;
+      };
+    }
+    // Al abrir: lo ya registrado (también de días anteriores) se re-evalúa una vez
+    window.addEventListener('load', () => setTimeout(() => {
+      try {
+        if (!appState?.userData || !GYM_LEVELS[appState.userData.nivelGym]) return;
+        getActiveExerciseDB().forEach(s => {
+          const log = appState.bitacora?.[s.slotId] || {};
+          let last = 0;
+          [1, 2, 3, 4, 5].forEach(w => { const e = log[w]; if (e && Array.isArray(e.setsDone) && e.setsDone.some(Boolean)) last = w; });
+          if (last) reevalSlot(s.slotId, last);
+        });
+        saveState(false);
+        if (activeTab === 'bitacora') renderBitacora();
+      } catch (e) { console.error(e); }
+    }, 400));
     // ==========================================
     // CUENTAS DE USUARIO Y NUBE (servidor propio en Google Apps Script, igual que MIPER)
     // Sin dirección de servidor la app funciona como siempre: todo queda en el teléfono.
