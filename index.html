@@ -9353,13 +9353,15 @@
     // ¿El peso anotado es por mancuerna, de un solo lado o el total?
     function getLoadMode(nombre) {
       const first = String(nombre || '').split(' + ')[0].toLowerCase();
-      const barAt = first.search(/(con|en) barra(?! v\b| baja)|barra (recta|z|hexagonal)|trap bar/);
+      const barAt = first.search(/(con|en) barra(?! v\b| baja)|barra (recta|z|hexagonal)|trap bar|press de banca/);
       const dbAt = first.search(/mancuerna|kettlebell/);
       if (barAt >= 0 && (dbAt < 0 || barAt < dbAt) && !/polea[^+]*barra/.test(first)) return 'total';
       if (/mancuernas|kettlebells/.test(first)) return 'pair';
+      // Pesa rusa (una sola): a una mano = por lado; si no, se toma con las dos manos
+      if (/pesa rusa/.test(first)) return /una mano|un brazo|unilateral|por lado|maleta/.test(first) ? 'single' : 'both';
       // Una sola pesa tomada con las dos manos (goblet, pull-over, swing a dos manos, peso muerto con kettlebell)
       if (/mancuerna|kettlebell|pesa rusa/.test(first) && (/dos manos|ambas manos|bimanual|goblet|pull-?over|entre las piernas/.test(first) || (/swing/.test(first) && !/una mano|unilateral/.test(first)))) return 'both';
-      if (/mancuerna|kettlebell|unilateral|una pierna|1 pierna|maleta|suitcase|por lado/.test(first)) return 'single';
+      if (/mancuerna|kettlebell|unilateral|una pierna|1 pierna|una mano|un brazo|maleta|suitcase|por lado/.test(first)) return 'single';
       return 'total';
     }
 
@@ -10299,7 +10301,7 @@
         ['Encogimientos en Polea Baja con Barra', 45, 'De pie frente a la polea. Sube los hombros recto hacia arriba, sin girarlos, y baja controlando.'],
         ['Encogimientos con Kettlebells (Pausa 2 seg)', 28, 'Una pesa rusa en cada mano. Sube los hombros, aguanta 2 segundos arriba y baja lento.']] },
       NECK: { rugby: 'Un cuello fuerte protege en el scrum, el ruck y las caídas.', care: 'Sin dolor ni mareo. Movimientos cortos y lentos.', list: [
-        ['Isometría de Cuello Tumbado (Sostener la Cabeza)', 0, 'Acostado boca arriba, despega la cabeza 2 centímetros del suelo con el mentón recogido y aguanta.', '4 × 10 s'],
+        ['Isometría de Cuello Tumbado (Sostener la Cabeza)', 0, 'Acostado boca arriba, despega la cabeza 2 centímetros del suelo con el mentón recogido y aguanta.', '10 s'],
         ['Retracción de Mentón contra la Pared (Cuello)', 0, 'De pie, con la nuca contra la pared, lleva el mentón hacia atrás como haciendo papada y aguanta 5 segundos.', '10']] },
       CORE: { rugby: 'Un tronco firme transmite la fuerza de las piernas al contacto y evita que te doblen.', care: 'Mantén la espalda recta; si el hombro molesta en las planchas, apóyate en los antebrazos.', list: [
         ['Plancha Frontal con Toque de Hombros', 0, 'En posición de plancha con brazos estirados, toca un hombro con la mano contraria sin mover la cadera.', '20 toques'],
@@ -10308,7 +10310,7 @@
         ['Crunch Inverso en el Suelo', 0, 'Acostado, lleva las rodillas al pecho despegando apenas la cadera del suelo y baja lento.', '12-15']] },
       CARRY: { rugby: 'Agarre y postura firmes para sostener el balón, el maul y al rival en el tackle.', care: 'Hombros atrás y abajo; no dejes que el peso te los tire hacia adelante.', list: [
         ['Paseo del Granjero con Kettlebells', 28, 'Una pesa rusa en cada mano, pecho arriba. Camina con pasos cortos y firmes sin balancearte.'],
-        ['Sostén Colgado de la Barra (Dead Hang)', 0, 'Cuélgate de una barra con los brazos estirados y aguanta sin balancearte.', '3 × 30 s'],
+        ['Sostén Colgado de la Barra (Dead Hang)', 0, 'Cuélgate de una barra con los brazos estirados y aguanta sin balancearte.', '30 s'],
         ['Paseo de Maleta con Mancuerna Pesada', 26, 'Camina con el peso en una sola mano, sin inclinarte. Cambia de mano a la vuelta.']] },
       ARMS: { rugby: 'Brazos fuertes para el agarre, el hand-off y sostener al rival.', care: 'Codos pegados al cuerpo; sin balancear el tronco.', list: [
         ['Curl de Bíceps con Banda + Extensión de Tríceps con Banda', 0, 'Pisa la banda y dobla los codos. Luego ánclala arriba y estira los codos hacia abajo.', '15 + 15'],
@@ -10316,7 +10318,7 @@
         ['Curl en Polea Baja con Barra + Extensión de Tríceps sobre la Cabeza con Cuerda', 22, 'Curl de pie frente a la polea. Luego, de espaldas a la polea, estira los codos por encima de la cabeza.']] },
       WRIST: { rugby: 'Antebrazos fuertes para no soltar el balón ni la camiseta del rival.', care: 'No exige al hombro.', list: [
         ['Curl de Muñeca con Mancuerna Apoyado en Banco', 10, 'Antebrazo apoyado en el banco, palma arriba. Sube y baja solo la muñeca, lento.'],
-        ['Rodillo de Muñeca con Disco Liviano', 5, 'Brazos al frente. Enrolla la cuerda girando las muñecas hasta subir el disco y bájalo controlando.'],
+        ['Rodillo de Muñeca con Disco Liviano', 5, 'Brazos al frente. Enrolla la cuerda girando las muñecas hasta subir el disco y bájalo controlando.', '3 subidas'],
         ['Pinza de Mano (Hand Gripper) con Agarre Sostenido', 0, 'Aprieta la pinza al máximo, aguanta 3 segundos y suelta lento.', '12 por mano']] },
       REAR: { rugby: 'Protege el hombro en el tackle y en las caídas.', care: 'Peso liviano y sin dolor: aquí manda el control, no la carga.', list: [
         ['Face Pull con Banda Elástica', 0, 'Tira la banda hacia la cara separando las manos, con los codos altos. Aguanta 2 segundos.', '15'],
@@ -10336,7 +10338,7 @@
         ['Lanzamiento de Balón Medicinal en Empuje (de Pie)', 8, 'Un pie adelante. Empuja el balón desde el pecho contra la pared usando todo el cuerpo.']] },
       POWER_HIP: { rugby: 'Explosión de cadera para el arranque, el salto y el empuje.', care: 'No exige al hombro. Aterriza suave, con las rodillas alineadas.', list: [
         ['Salto Vertical con Contramovimiento', 0, 'Baja rápido a un cuarto de sentadilla y salta lo más alto posible. Aterriza suave.', '5'],
-        ['Swing con Kettlebell a Una Mano', 16, 'Lleva la pesa entre las piernas y empújala al frente con la cadera, no con el brazo.'],
+        ['Swing con Kettlebell a Una Mano', 16, 'Lleva la pesa entre las piernas y empújala al frente con la cadera, no con el brazo.', '8 por brazo'],
         ['Salto Horizontal con Caída Controlada', 0, 'Salta hacia adelante lo más lejos que puedas y quédate quieto 2 segundos al caer.', '5']] },
       COND: { rugby: 'Te prepara para repetir esfuerzos cortos y fuertes, como en un partido.', care: 'Elige la máquina que no moleste tu zona con dolor.', list: [
         ['Intervalos en Remo Ergómetro (30 s fuerte / 30 s suave)', 0, 'Rema fuerte 30 segundos y suave 30 segundos. Empuja primero con las piernas.', '10 rondas'],
@@ -10433,6 +10435,23 @@
       return hit ? hit[0] : '';
     }
 
+    // Repeticiones de una alternativa extra a partir del ejercicio principal del puesto:
+    // se toma solo el rango (ej. 8-10) y se agrega "por pierna/brazo/lado" si la alternativa es a un lado.
+    function extraReps(baseReps, nombre) {
+      const n = String(nombre || '').toLowerCase();
+      const b = String(baseReps || '');
+      const timeRe = /^\s*\d+(?:\s*[-–a]\s*\d+)?\s*(m|metros?|s|seg(?:undos)?|min(?:utos)?)\b/i;
+      const isCarry = /paseo|granjero|farmer|maleta|suitcase|acarreo/.test(n);
+      if (isCarry) return timeRe.test(b) ? b.replace(/\s*por (lado|mano)\b/i, '') : '30 metros';
+      if (/sost[eé]n|hang|colgad|isom[eé]tric|plancha(?! frontal con toque)/.test(n)) return timeRe.test(b) ? b : '30 s';
+      const m = b.match(/\d+(?:\s*[-–]\s*\d+)?/);
+      let r = m ? m[0].replace(/\s+/g, '') : '10-12';
+      if (/ \+ /.test(n)) return r + ' + ' + r;
+      if (/zancada|b[uú]lgara|split|step-?up|subidas al caj[oó]n|una pierna|pistol/.test(n)) return r + ' por pierna';
+      if (/una mano|un brazo|unilateral|concentrado|patada de tr[ií]ceps|tumbado de lado|rotaci[oó]n externa|curl de mu[ñn]eca con mancuerna|remo con mancuerna a una/.test(n)) return r + (/femoral|pierna|cu[aá]driceps/.test(n) ? ' por pierna' : ' por brazo');
+      if (/lanzamiento rotacional|pallof|lateral/.test(n) && /balón|pallof/.test(n)) return r + ' por lado';
+      return r;
+    }
     const expandedSlots = new WeakSet();
     function expandExerciseVariants() {
       ['forward', 'back'].forEach(role => {
@@ -10450,7 +10469,7 @@
               tipo: `Alternativa ${slot.variants.length}`,
               nombre: item[0],
               peso: item[1],
-              reps: item[3] || base.reps,
+              reps: item[3] || extraReps(base.reps, item[0]),
               tecnica: item[2],
               hombro: pool.care,
               rugby: pool.rugby,
@@ -10572,7 +10591,10 @@
       const repsTxt = String(v.reps || entry.reps || '');
       const byDist = /^\s*\d+(?:\s*[-–a]\s*\d+)?\s*(m|metros?|s|seg(?:undos)?|min(?:utos)?)\b/i.test(repsTxt.split('/')[0]);
       const repsNum = byDist ? 1 : (parseInt((String(entry.reps || v.reps).match(/\d+/) || [0])[0], 10) || 0);
-      const kg = (parseFloat(entry.peso) || 0) * (getLoadMode(v.nombre) === 'pair' ? 2 : 1);
+      const lm = getLoadMode(v.nombre);
+      // Por lado / por pierna / por brazo, o pesa de un solo lado: se hacen los dos lados
+      const sides = (lm === 'single' || /por (lado|pierna|brazo|mano)|cada (lado|pierna|brazo)|\/\s*lado|c\/l/i.test(String(v.reps || entry.reps || '').split('+')[0])) ? 2 : 1;
+      const kg = (parseFloat(entry.peso) || 0) * (lm === 'pair' ? 2 : 1) * sides;
       appState.history[key][slotId] = {
         n: v.nombre, a: axisForSlot(slot, v.nombre), d: done, t: sets.length,
         kg: parseFloat(entry.peso) || 0, vol: Math.round(kg * repsNum * done), e: entry.esfuerzo || ''
@@ -16870,7 +16892,26 @@
         if (n) console.log('Paseo del granjero corregido en', n, 'registros');
       } catch (e) {}
     }
-    window.addEventListener('load', () => setTimeout(fixCarryVolume, 1500));
+    // Corrección única: los ejercicios por lado (por pierna / por brazo / pesa de un lado) ahora suman los dos lados
+    function fixSidesVolume() {
+      try {
+        if (!appState || appState.migSides) return;
+        const repsByName = {};
+        const add = db => (db || []).forEach(sl => (sl.variants || []).forEach(v => { if (v && v.nombre && !(v.nombre in repsByName)) repsByName[v.nombre] = String(v.reps || ''); }));
+        try { add(EXERCISES_BY_ROLE.forward); add(EXERCISES_BY_ROLE.back); } catch (e) {}
+        try { add(HOME_NECK_DB); add(HOME_BANDS_DB); } catch (e) {}
+        const h = appState.history || {};
+        Object.keys(h).forEach(date => Object.values(h[date] || {}).forEach(it => {
+          if (!it || !(it.vol > 0)) return;
+          const reps = (repsByName[it.n] || '').split('+')[0];
+          const two = getLoadMode(it.n) === 'single' || /por (lado|pierna|brazo|mano)|cada (lado|pierna|brazo)|\/\s*lado|c\/l/i.test(reps);
+          if (two) it.vol = Math.round(it.vol * 2);
+        }));
+        appState.migSides = 1;
+        saveState(false);
+      } catch (e) {}
+    }
+    window.addEventListener('load', () => setTimeout(() => { fixCarryVolume(); fixSidesVolume(); }, 1500));
     // =====================================================================
     // FOTO PARA REDES: al concluir el día, una foto (o solo los datos) con el
     // resumen de la sesión encima, lista para Instagram, WhatsApp, etc.
