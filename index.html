@@ -10567,7 +10567,11 @@
         updateSessionDone(key);
         return;
       }
-      const repsNum = parseInt((String(entry.reps || v.reps).match(/\d+/) || [0])[0], 10) || 0;
+      // Ejercicios por distancia o tiempo (paseo del granjero, acarreos, isométricos): los metros o segundos
+      // no son repeticiones; cada serie cuenta una vez el peso que cargas.
+      const repsTxt = String(v.reps || entry.reps || '');
+      const byDist = /^\s*\d+(?:\s*[-–a]\s*\d+)?\s*(m|metros?|s|seg(?:undos)?|min(?:utos)?)\b/i.test(repsTxt.split('/')[0]);
+      const repsNum = byDist ? 1 : (parseInt((String(entry.reps || v.reps).match(/\d+/) || [0])[0], 10) || 0);
       const kg = (parseFloat(entry.peso) || 0) * (getLoadMode(v.nombre) === 'pair' ? 2 : 1);
       appState.history[key][slotId] = {
         n: v.nombre, a: axisForSlot(slot, v.nombre), d: done, t: sets.length,
@@ -16849,6 +16853,24 @@
         return html;
       };
     }
+
+    // Corrección única: el paseo del granjero se había sumado como si los metros fueran repeticiones
+    function fixCarryVolume() {
+      try {
+        if (!appState || appState.migCarry) return;
+        const h = appState.history || {};
+        let n = 0;
+        Object.keys(h).forEach(date => Object.values(h[date] || {}).forEach(it => {
+          if (!it || !/granjero|farmer|acarreo|maleta|suitcase/i.test(it.n || '') || !(it.kg > 0) || !(it.d > 0)) return;
+          const fixed = Math.round(it.kg * (getLoadMode(it.n) === 'pair' ? 2 : 1) * it.d);
+          if ((it.vol || 0) > fixed) { it.vol = fixed; n++; }
+        }));
+        appState.migCarry = 1;
+        saveState(false);
+        if (n) console.log('Paseo del granjero corregido en', n, 'registros');
+      } catch (e) {}
+    }
+    window.addEventListener('load', () => setTimeout(fixCarryVolume, 1500));
     // =====================================================================
     // FOTO PARA REDES: al concluir el día, una foto (o solo los datos) con el
     // resumen de la sesión encima, lista para Instagram, WhatsApp, etc.
