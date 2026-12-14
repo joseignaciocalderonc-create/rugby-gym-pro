@@ -6477,7 +6477,7 @@
                 <div class="col-span-2 text-center">Serie</div>
                 <div class="col-span-2 text-center">${currentLogWeek > 1 ? 'Antes' : 'Meta'}</div>
                 <div class="col-span-3 text-center">${loadMode === 'pair' ? wLabel + ' c/u' : (loadMode === 'single' ? wLabel + ' lado' : loadMode === 'both' ? wLabel + ' (1 pesa)' : (isBar ? wLabel + ' total' : wLabel))}</div>
-                <div class="col-span-3 text-center">Reps</div>
+                <div class="col-span-3 text-center">${typeof repsUnit === 'function' && repsUnit(activeVar) || 'Reps'}</div>
                 <div class="col-span-2 text-center">Listo</div>
               </div>
 
@@ -10665,6 +10665,23 @@
       return a ? a.label : 'Resistencia y movilidad';
     }
 
+    // ¿El ejercicio se mide en distancia o tiempo (no en repeticiones)? Devuelve la unidad para la columna.
+    function repsUnit(v) {
+      const r = String((v && v.reps) || '').split('/')[0].split('+')[0];
+      const n = String((v && v.nombre) || '').toLowerCase().split(' + ')[0];
+      const m = r.match(/^\s*\d+(?:\s*[-–a]\s*\d+)?\s*(m\b|metros?|s\b|seg(?:undos)?|min(?:utos)?|vueltas?|tramos?|subidas?)/i);
+      if (m) {
+        const u = m[1].toLowerCase();
+        if (/^m$|metro/.test(u)) return 'Metros';
+        if (/^s$|seg/.test(u)) return 'Seg';
+        if (/min/.test(u)) return 'Min';
+        if (/vuelta/.test(u)) return 'Vueltas';
+        if (/tramo/.test(u)) return 'Tramos';
+        return 'Subidas';
+      }
+      if (/paseo|granjero|farmer|maleta|suitcase|acarreo|trineo|sled|arrastre/.test(n) && !/encogimiento|shrug/.test(n)) return 'Metros';
+      return '';
+    }
     function recordDayHistory(slotId, weekNum) {
       const slot = getActiveExerciseDB().find(s => s.slotId === slotId);
       if (!slot) return;
@@ -10683,8 +10700,7 @@
       }
       // Ejercicios por distancia o tiempo (paseo del granjero, acarreos, isométricos): los metros o segundos
       // no son repeticiones; cada serie cuenta una vez el peso que cargas.
-      const repsTxt = String(v.reps || entry.reps || '');
-      const byDist = /^\s*\d+(?:\s*[-–a]\s*\d+)?\s*(m|metros?|s|seg(?:undos)?|min(?:utos)?)\b/i.test(repsTxt.split('/')[0]);
+      const byDist = !!repsUnit(v);
       const repsNum = byDist ? 1 : (parseInt((String(entry.reps || v.reps).match(/\d+/) || [0])[0], 10) || 0);
       const lm = getLoadMode(v.nombre);
       // Por lado / por pierna / por brazo, o pesa de un solo lado: se hacen los dos lados
@@ -17041,6 +17057,7 @@
         const h = appState.history || {};
         Object.keys(h).forEach(date => Object.values(h[date] || {}).forEach(it => {
           if (!it || !(it.vol > 0)) return;
+          if (repsUnit({ nombre: it.n, reps: repsByName[it.n] || '' })) return;  // distancia/tiempo: lo corrige fixDistVolume
           const reps = (repsByName[it.n] || '').split('+')[0];
           const two = getLoadMode(it.n) === 'single' || /por (lado|pierna|brazo|mano)|cada (lado|pierna|brazo)|\/\s*lado|c\/l/i.test(reps);
           if (two) it.vol = Math.round(it.vol * 2);
@@ -17049,7 +17066,41 @@
         saveState(false);
       } catch (e) {}
     }
-    window.addEventListener('load', () => setTimeout(() => { fixCarryVolume(); fixSidesVolume(); }, 1500));
+    // Corrección única: cualquier ejercicio por distancia, tiempo o vueltas con peso (no solo el granjero)
+    function fixDistVolume() {
+      let n = 0;
+      try {
+        if (!appState || appState.migDist2) return 0;
+        const repsByName = {};
+        const add = db => (db || []).forEach(sl => (sl.variants || []).forEach(v => { if (v && v.nombre && !(v.nombre in repsByName)) repsByName[v.nombre] = String(v.reps || ''); }));
+        try { add(EXERCISES_BY_ROLE.forward); add(EXERCISES_BY_ROLE.back); } catch (e) {}
+        try { add(HOME_NECK_DB); add(HOME_BANDS_DB); } catch (e) {}
+        const distRe = /^\s*\d+(?:\s*[-–a]\s*\d+)?\s*(m|metros?|s|seg(?:undos)?|min(?:utos)?|vueltas?|tramos?|subidas?)\b/i;
+        const h = appState.history || {};
+        Object.keys(h).forEach(date => Object.values(h[date] || {}).forEach(it => {
+          if (!it || !(it.kg > 0) || !(it.d > 0) || !(it.vol > 0)) return;
+          const reps = (repsByName[it.n] || '').split('/')[0];
+          if (!repsUnit({ nombre: it.n, reps })) return;
+          const mode = getLoadMode(it.n);
+          const sides = (mode === 'single' || /por (lado|pierna|brazo|mano)|cada (lado|pierna|brazo)|\/\s*lado|c\/l/i.test(reps)) ? 2 : 1;
+          const fixed = Math.round(it.kg * (mode === 'pair' ? 2 : 1) * sides * it.d);
+          if (it.vol !== fixed) { it.vol = fixed; n++; }
+        }));
+        appState.migDist = 1; appState.migDist2 = 1;
+        saveState(false);
+      } catch (e) {}
+      return n;
+    }
+    window.addEventListener('load', () => setTimeout(() => {
+      const before = (() => { try { return JSON.stringify(Object.values(appState.history || {}).map(d => Object.values(d || {}).map(x => x && x.vol))); } catch (e) { return ''; } })();
+      const first = !(appState && appState.migCarry && appState.migSides && appState.migDist2);
+      fixCarryVolume(); fixSidesVolume(); fixDistVolume();
+      const after = (() => { try { return JSON.stringify(Object.values(appState.history || {}).map(d => Object.values(d || {}).map(x => x && x.vol))); } catch (e) { return ''; } })();
+      if (first && before !== after) {
+        try { if (typeof renderAvance === 'function') renderAvance(); } catch (e) {}
+        showToast('Kilos corregidos en tus registros anteriores');
+      }
+    }, 1500));
     // =====================================================================
     // FOTO PARA REDES: al concluir el día, una foto (o solo los datos) con el
     // resumen de la sesión encima, lista para Instagram, WhatsApp, etc.
