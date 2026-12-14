@@ -17192,82 +17192,202 @@
       do { ctx.font = `${weight || 700} ${sz}px ${SP_HAND}`; sz -= 2; } while (ctx.measureText(text).width > maxW && sz > 18);
       return sz + 2;
     }
+    // ---------- Texturas realistas (procedurales; opcional: foto real en texturas/pizarra.jpg) ----------
+    let spBoardImg = null, spBoardTried = false;
+    function spLoadBoard(cb) {
+      if (spBoardTried) return cb && cb();
+      spBoardTried = true;
+      const im = new Image();
+      im.onload = () => { spBoardImg = im; cb && cb(); };
+      im.onerror = () => cb && cb();
+      im.src = 'texturas/pizarra.jpg';
+    }
+    function spRand(seed) { let s0 = seed || 1; return () => (s0 = (s0 * 16807) % 2147483647) / 2147483647; }
+    function spNoiseCanvas(w, h, alpha, seed, tint) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); const id = x.createImageData(w, h); const r = spRand(seed);
+      const [tr, tg, tb] = tint || [255, 255, 255];
+      for (let i = 0; i < id.data.length; i += 4) { const v = r(); id.data[i] = tr; id.data[i + 1] = tg; id.data[i + 2] = tb; id.data[i + 3] = Math.round(v * v * alpha); }
+      x.putImageData(id, 0, 0); return c;
+    }
+    function spBoard(ctx, W, H) {
+      const fr = 46; // marco de madera
+      if (spBoardImg) { spCover(ctx, spBoardImg, 0, 0, W, H); return fr; }
+      // Pizarra: verde oscuro con manchas grandes (borrados), grano fino y polvo de tiza
+      ctx.fillStyle = '#25332C'; ctx.fillRect(0, 0, W, H);
+      const r = spRand(11);
+      const mott = spNoiseCanvas(68, 120, 255, 3, [0, 0, 0]);
+      ctx.save(); ctx.globalAlpha = .35; ctx.imageSmoothingEnabled = true; ctx.drawImage(mott, 0, 0, W, H); ctx.restore();
+      for (let i = 0; i < 14; i++) {
+        const gx = r() * W, gy = r() * H, rr = 120 + r() * 380;
+        const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, rr);
+        const light = r() > .4;
+        g.addColorStop(0, light ? 'rgba(220,230,220,.07)' : 'rgba(0,0,0,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(gx - rr, gy - rr, rr * 2, rr * 2);
+      }
+      // Pasadas de borrador (arcos anchos muy suaves)
+      ctx.save(); ctx.lineCap = 'round';
+      for (let i = 0; i < 9; i++) {
+        ctx.strokeStyle = `rgba(230,235,228,${.025 + r() * .035})`; ctx.lineWidth = 60 + r() * 90;
+        const y0 = r() * H; ctx.beginPath(); ctx.moveTo(-50, y0); ctx.bezierCurveTo(W * .3, y0 - 120 + r() * 240, W * .7, y0 - 120 + r() * 240, W + 50, y0 + r() * 100 - 50); ctx.stroke();
+      }
+      ctx.restore();
+      // Grano fino
+      const grain = spNoiseCanvas(256, 256, 70, 5);
+      ctx.save(); ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.globalAlpha = .55; ctx.fillRect(0, 0, W, H); ctx.restore();
+      const grainD = spNoiseCanvas(256, 256, 90, 9, [0, 0, 0]);
+      ctx.save(); ctx.fillStyle = ctx.createPattern(grainD, 'repeat'); ctx.globalAlpha = .5; ctx.fillRect(0, 0, W, H); ctx.restore();
+      // Polvo de tiza acumulado abajo
+      const dust = ctx.createLinearGradient(0, H - 260, 0, H);
+      dust.addColorStop(0, 'rgba(230,230,220,0)'); dust.addColorStop(1, 'rgba(230,230,220,.10)');
+      ctx.fillStyle = dust; ctx.fillRect(0, H - 260, W, 260);
+      // Marco de madera con veta
+      const wood = (x, y, w, h, vertical) => {
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+        const g = vertical ? ctx.createLinearGradient(x, 0, x + w, 0) : ctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, '#8A6038'); g.addColorStop(.45, '#6E4A2A'); g.addColorStop(1, '#4E3219');
+        ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+        const rr = spRand(vertical ? 21 : 37);
+        for (let k = 0; k < 26; k++) {
+          ctx.strokeStyle = `rgba(${rr() > .5 ? '40,22,8' : '170,120,70'},${.12 + rr() * .22})`; ctx.lineWidth = .8 + rr() * 2.2;
+          ctx.beginPath();
+          const off = rr() * (vertical ? w : h);
+          for (let t = 0; t <= 1.0001; t += .02) {
+            const len = vertical ? h : w, wave = Math.sin(t * (6 + rr() * 2) + k) * (2 + rr() * 2);
+            const px = vertical ? x + off + wave : x + t * len, py = vertical ? y + t * len : y + off + wave;
+            t ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+        }
+        // nudos
+        for (let k = 0; k < 2; k++) { const kx = vertical ? x + w / 2 : x + rr() * w, ky = vertical ? y + rr() * h : y + h / 2; const kg = ctx.createRadialGradient(kx, ky, 1, kx, ky, 14); kg.addColorStop(0, 'rgba(40,20,6,.55)'); kg.addColorStop(1, 'rgba(40,20,6,0)'); ctx.fillStyle = kg; ctx.fillRect(kx - 14, ky - 14, 28, 28); }
+        ctx.restore();
+      };
+      wood(0, 0, W, fr, false); wood(0, H - fr, W, fr, false); wood(0, 0, fr, H, true); wood(W - fr, 0, fr, H, true);
+      // biseles: luz arriba, sombra hacia dentro
+      ctx.strokeStyle = 'rgba(255,220,170,.25)'; ctx.lineWidth = 2; ctx.strokeRect(2, 2, W - 4, H - 4);
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 22; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 6; ctx.strokeRect(fr + 3, fr + 3, W - 2 * fr - 6, H - 2 * fr - 6); ctx.restore();
+      // ingletes de las esquinas
+      ctx.strokeStyle = 'rgba(30,15,5,.6)'; ctx.lineWidth = 2;
+      [[0, 0, fr, fr], [W, 0, W - fr, fr], [0, H, fr, H - fr], [W, H, W - fr, H - fr]].forEach(([a, b, c, e]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, e); ctx.stroke(); });
+      return fr;
+    }
+    // Tiza: todo lo escrito se dibuja en una capa y luego se le "come" grano, como tiza real
+    function spChalkFinish(ctx, layer) {
+      const lx = layer.getContext('2d');
+      lx.save(); lx.globalCompositeOperation = 'destination-out';
+      lx.fillStyle = lx.createPattern(spNoiseCanvas(256, 256, 255, 17), 'repeat'); lx.globalAlpha = .55; lx.fillRect(0, 0, layer.width, layer.height);
+      lx.fillStyle = lx.createPattern(spNoiseCanvas(97, 97, 255, 29), 'repeat'); lx.globalAlpha = .35; lx.fillRect(0, 0, layer.width, layer.height);
+      lx.restore();
+      ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.18)'; ctx.shadowBlur = 4; ctx.drawImage(layer, 0, 0); ctx.restore();
+    }
+    // Cinta adhesiva semitransparente con bordes rasgados
+    function spTape(ctx, cx, cy, w, h, ang, seed) {
+      const r = spRand(seed || 3);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2);
+      ctx.lineTo(w / 2, -h / 2);
+      for (let y = -h / 2; y <= h / 2; y += h / 8) ctx.lineTo(w / 2 + (r() - .5) * 10, y);
+      ctx.lineTo(-w / 2, h / 2);
+      for (let y = h / 2; y >= -h / 2; y -= h / 8) ctx.lineTo(-w / 2 + (r() - .5) * 10, y);
+      ctx.closePath();
+      ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.fillStyle = 'rgba(236,226,196,.62)'; ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.clip();
+      const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,100,60,.15)');
+      ctx.fillStyle = g; ctx.fillRect(-w / 2 - 10, -h / 2, w + 20, h);
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
+      for (let x = -w / 2; x < w / 2; x += 6 + r() * 8) { ctx.beginPath(); ctx.moveTo(x, -h / 2); ctx.lineTo(x + (r() - .5) * 6, h / 2); ctx.stroke(); }
+      ctx.restore();
+    }
+    // Foto instantánea (papel con textura, brillo y sombra suave)
+    function spPolaroid(ctx, img, x, y, fw, fh, ang, caption) {
+      const bottom = Math.round(fw * .2);
+      ctx.save(); ctx.translate(x + fw / 2, y + (fh + bottom) / 2); ctx.rotate(ang);
+      const X = -fw / 2, Y = -(fh + bottom) / 2;
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 34; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 18;
+      ctx.fillStyle = '#EFEBE2'; ctx.fillRect(X, Y, fw, fh + bottom);
+      ctx.shadowColor = 'transparent';
+      const pg = ctx.createLinearGradient(X, Y, X + fw, Y + fh + bottom);
+      pg.addColorStop(0, 'rgba(255,255,255,.55)'); pg.addColorStop(1, 'rgba(180,170,150,.25)');
+      ctx.fillStyle = pg; ctx.fillRect(X, Y, fw, fh + bottom);
+      ctx.save(); ctx.fillStyle = ctx.createPattern(spNoiseCanvas(128, 128, 60, 41, [120, 110, 90]), 'repeat'); ctx.fillRect(X, Y, fw, fh + bottom); ctx.restore();
+      const m = Math.round(fw * .055);
+      ctx.save(); ctx.beginPath(); ctx.rect(X + m, Y + m, fw - 2 * m, fh - m); ctx.clip();
+      spCover(ctx, img, X + m, Y + m, fw - 2 * m, fh - m);
+      // tono de foto instantánea: cálido y algo lavado
+      ctx.fillStyle = 'rgba(255,200,140,.08)'; ctx.fillRect(X + m, Y + m, fw - 2 * m, fh - m);
+      const gl = ctx.createLinearGradient(X, Y, X + fw, Y + fh);
+      gl.addColorStop(0, 'rgba(255,255,255,.22)'); gl.addColorStop(.35, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,.12)');
+      ctx.fillStyle = gl; ctx.fillRect(X + m, Y + m, fw - 2 * m, fh - m);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 2; ctx.strokeRect(X + m, Y + m, fw - 2 * m, fh - m);
+      ctx.fillStyle = '#23324A'; ctx.font = `700 ${Math.round(fw * .07)}px ${SP_HAND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(caption, 0, Y + fh + bottom / 2 + 4);
+      ctx.restore();
+      return { bottom: y + fh + bottom };
+    }
     function spDrawPizarra(ctx, W, H, d, A) {
-      // Pizarra verde con polvo de tiza
-      ctx.fillStyle = '#1D2A25'; ctx.fillRect(0, 0, W, H);
-      let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-      for (let i = 0; i < 2600; i++) { ctx.fillStyle = `rgba(255,255,255,${rnd() * .05})`; ctx.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 3, 2 + rnd() * 3); }
-      for (let i = 0; i < 5; i++) { const gx = rnd() * W, gy = rnd() * H, r = 160 + rnd() * 260; const g = ctx.createRadialGradient(gx, gy, 10, gx, gy, r); g.addColorStop(0, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(gx - r, gy - r, r * 2, r * 2); }
-      // Marco de madera
-      ctx.strokeStyle = '#6B4A2B'; ctx.lineWidth = 34; ctx.strokeRect(17, 17, W - 34, H - 34);
-      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 6; ctx.strokeRect(36, 36, W - 72, H - 72);
+      spBoard(ctx, W, H);
+      const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+      const cx = layer.getContext('2d');
       const story = spFmt === 'story', photo = !!spImg;
       const L = story
-        ? { t: 180, dt: 240, fw: 540, fy: 300, play: photo ? [90, 600, .8] : [120, 640, 1.1], num: 600, txt: photo ? 1080 : 880, sy: 190, lab: 115, best: 235, note: 95, coach: 70, post: 140, gap: 1 }
-        : { t: 120, dt: 172, fw: 380, fy: 215, play: photo ? [80, 420, .65] : [110, 430, .9], num: 430, txt: photo ? 760 : 590, sy: 135, lab: 88, best: 172, note: 72, coach: 52, post: 95, gap: .8 };
-      // Título
-      spChalk(ctx, 'PLAN DE JUEGO', 90, L.t, story ? 80 : 62, { weight: 800 });
-      spChalkLine(ctx, [[90, L.t + 22], [story ? 650 : 520, L.t + 16]], A, 8);
-      spChalk(ctx, d.fecha.toLowerCase(), 92, L.dt, story ? 40 : 32, { color: 'rgba(245,245,240,.7)' });
-      // Foto tipo polaroid con cinta
-      if (photo) {
-        const fw = L.fw, fh = Math.round(fw * 1.12), fx = W - fw - 100, fy = L.fy;
-        ctx.save(); ctx.translate(fx + fw / 2, fy + fh / 2); ctx.rotate(0.05);
-        ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30;
-        ctx.fillStyle = '#F4F1EA'; ctx.fillRect(-fw / 2, -fh / 2, fw, fh + 70); ctx.shadowBlur = 0;
-        ctx.save(); ctx.beginPath(); ctx.rect(-fw / 2 + 22, -fh / 2 + 22, fw - 44, fh - 36); ctx.clip();
-        spCover(ctx, spImg, -fw / 2 + 22, -fh / 2 + 22, fw - 44, fh - 36); ctx.restore();
-        ctx.fillStyle = '#2B2B2B'; ctx.font = `700 ${story ? 36 : 28}px ${SP_HAND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-        ctx.fillText(`${d.nombre || 'Jugador'} ${d.num ? '#' + d.num : ''}`.trim(), 0, fh / 2 + 46);
-        ctx.fillStyle = 'rgba(240,230,170,.78)';
-        ctx.save(); ctx.translate(-fw / 2 + 30, -fh / 2); ctx.rotate(-0.6); ctx.fillRect(-80, -22, 160, 44); ctx.restore();
-        ctx.save(); ctx.translate(fw / 2 - 30, -fh / 2); ctx.rotate(0.6); ctx.fillRect(-80, -22, 160, 44); ctx.restore();
-        ctx.restore();
-      } else {
-        spChalk(ctx, d.num ? '#' + d.num : '#', W - 110, L.num, story ? 340 : 260, { align: 'right', weight: 800, color: 'rgba(245,245,240,.18)' });
-      }
-      // Jugada dibujada: X y O con flechas
+        ? { t: 190, dt: 250, fw: 520, fy: 310, play: photo ? [100, 610, .8] : [120, 640, 1.1], num: 600, txt: photo ? 1100 : 880, sy: 190, lab: 115, best: 235, note: 95, coach: 70, post: 150, gap: 1 }
+        : { t: 130, dt: 182, fw: 360, fy: 222, play: photo ? [90, 430, .65] : [110, 430, .9], num: 430, txt: photo ? 770 : 590, sy: 135, lab: 88, best: 172, note: 72, coach: 52, post: 105, gap: .8 };
+      const chalkA = A;
+      spChalk(cx, 'PLAN DE JUEGO', 100, L.t, story ? 80 : 62, { weight: 800 });
+      spChalkLine(cx, [[100, L.t + 22], [story ? 660 : 530, L.t + 16]], chalkA, 9);
+      spChalk(cx, d.fecha.toLowerCase(), 102, L.dt, story ? 40 : 32, { color: 'rgba(245,245,240,.75)' });
+      if (!photo) spChalk(cx, d.num ? '#' + d.num : '#', W - 120, L.num, story ? 340 : 260, { align: 'right', weight: 800, color: 'rgba(245,245,240,.22)' });
       const [jx, jy, k] = L.play;
-      [[0, 70, 'X'], [130, 0, 'X'], [250, 90, 'O']].forEach(([dx, dy, t]) => spChalk(ctx, t, jx + dx * k, jy + dy * k, 70 * k, { weight: 800, color: t === 'O' ? A : 'rgba(245,245,240,.92)' }));
-      spChalkLine(ctx, [[jx + 40 * k, jy + 40 * k], [jx + 90 * k, jy - 30 * k], [jx + 190 * k, jy - 50 * k], [jx + 300 * k, jy - 15 * k]], 'rgba(245,245,240,.7)', 5, [14, 12]);
-      spChalkLine(ctx, [[jx + 286 * k, jy - 30 * k], [jx + 302 * k, jy - 14 * k], [jx + 282 * k, jy - 2 * k]], 'rgba(245,245,240,.7)', 5);
-      spChalkLine(ctx, [[jx + 175 * k, jy + 45 * k], [jx + 240 * k, jy + 60 * k]], A, 5, [10, 10]);
-      // Día y sesión
+      [[0, 70, 'X'], [130, 0, 'X'], [250, 90, 'O']].forEach(([dx, dy, t]) => spChalk(cx, t, jx + dx * k, jy + dy * k, 70 * k, { weight: 800, color: t === 'O' ? chalkA : 'rgba(245,245,240,.95)' }));
+      spChalkLine(cx, [[jx + 40 * k, jy + 40 * k], [jx + 90 * k, jy - 30 * k], [jx + 190 * k, jy - 50 * k], [jx + 300 * k, jy - 15 * k]], 'rgba(245,245,240,.8)', 6, [14, 12]);
+      spChalkLine(cx, [[jx + 286 * k, jy - 30 * k], [jx + 302 * k, jy - 14 * k], [jx + 282 * k, jy - 2 * k]], 'rgba(245,245,240,.8)', 6);
+      spChalkLine(cx, [[jx + 175 * k, jy + 45 * k], [jx + 240 * k, jy + 60 * k]], chalkA, 6, [10, 10]);
       const ttl = `${d.code} — ${d.name}`;
-      const tsz = spChalkFit(ctx, ttl, W - 180, story ? 52 : 42, 800);
-      spChalk(ctx, ttl, 90, L.txt, tsz, { weight: 800 });
-      // Estadísticas con círculos de tiza
+      spChalk(cx, ttl, 100, L.txt, spChalkFit(cx, ttl, W - 200, story ? 52 : 42, 800), { weight: 800 });
       const items = [[d.dur ? `${d.dur} min` : '— min', 'en cancha'], [`${d.done}/${d.total}`, 'series'], [d.vol ? spNum(d.vol) + ' kg' : '— kg', 'movidos']];
-      const colW = (W - 180) / 3, sy = L.txt + L.sy;
+      const colW = (W - 200) / 3, sy = L.txt + L.sy;
       items.forEach(([v, l], i) => {
-        const cx = 90 + colW * i + colW / 2;
-        ctx.save(); ctx.strokeStyle = i === 2 ? A : 'rgba(245,245,240,.75)'; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.ellipse(cx, sy - 20 * L.gap, colW / 2 - 12, 70 * L.gap, -0.06, 0.15, Math.PI * 2.05); ctx.stroke(); ctx.restore();
-        const vs = spChalkFit(ctx, v, colW - 50, story ? 58 : 46, 800);
-        spChalk(ctx, v, cx, sy, vs, { align: 'center', weight: 800 });
-        spChalk(ctx, l, cx, sy + L.lab, story ? 34 : 28, { align: 'center', color: 'rgba(245,245,240,.7)' });
+        const c0 = 100 + colW * i + colW / 2;
+        cx.save(); cx.strokeStyle = i === 2 ? chalkA : 'rgba(245,245,240,.85)'; cx.lineWidth = 7; cx.lineCap = 'round';
+        cx.beginPath(); cx.ellipse(c0, sy - 20 * L.gap, colW / 2 - 12, 70 * L.gap, -0.06, 0.15, Math.PI * 2.05); cx.stroke(); cx.restore();
+        spChalk(cx, v, c0, sy, spChalkFit(cx, v, colW - 50, story ? 58 : 46, 800), { align: 'center', weight: 800 });
+        spChalk(cx, l, c0, sy + L.lab, story ? 34 : 28, { align: 'center', color: 'rgba(245,245,240,.75)' });
       });
-      // Mejor levantamiento
       let ny = sy + L.best;
       if (d.best) {
         const bn = String(d.best.n || '').split('(')[0].split(' + ')[0].trim();
         const bt = `★ Mejor: ${bn} · ${String(d.best.kg).replace('.', ',')} kg`;
-        spChalk(ctx, bt, 90, ny, spChalkFit(ctx, bt, W - 180, story ? 42 : 34, 800), { color: A, weight: 800 });
+        spChalk(cx, bt, 100, ny, spChalkFit(cx, bt, W - 200, story ? 42 : 34, 800), { color: chalkA, weight: 800 });
         ny += L.note;
       }
-      // Nota del coach
       const notes = ['¡Así se gana el sábado!', 'Tackle ganado al gimnasio.', 'Scrum de hierro en construcción.', 'Hoy sumaste metros para el partido.', 'Constancia > talento. Bien ahí.', 'El rival no entrenó hoy. Tú sí.'];
       const note = `"${notes[(new Date().getDate() + d.done) % notes.length]}"`;
-      spChalk(ctx, note, 90, ny, spChalkFit(ctx, note, W - 180, story ? 50 : 40, 700), { weight: 700 });
-      spChalk(ctx, '— Coach RGP', W - 110, ny + L.coach, story ? 36 : 30, { align: 'right', color: 'rgba(245,245,240,.7)' });
-      // Palos en H y línea de try abajo
-      const by = H - L.post;
-      const ph = story ? 140 : 90;
-      spChalkLine(ctx, [[W / 2 - 55, by], [W / 2 - 55, by - ph]], 'rgba(245,245,240,.55)', 7);
-      spChalkLine(ctx, [[W / 2 + 55, by], [W / 2 + 55, by - ph]], 'rgba(245,245,240,.55)', 7);
-      spChalkLine(ctx, [[W / 2 - 55, by - ph * .35], [W / 2 + 55, by - ph * .35]], 'rgba(245,245,240,.55)', 7);
-      spChalkLine(ctx, [[90, by], [W - 90, by]], 'rgba(245,245,240,.4)', 5, [20, 16]);
-      spChalk(ctx, '#RugbyGymPro', W - 90, H - 66, 30, { align: 'right', color: 'rgba(245,245,240,.55)' });
+      spChalk(cx, note, 100, ny, spChalkFit(cx, note, W - 200, story ? 50 : 40, 700), { weight: 700 });
+      spChalk(cx, '— Coach RGP', W - 120, ny + L.coach, story ? 36 : 30, { align: 'right', color: 'rgba(245,245,240,.75)' });
+      const by = H - L.post, ph = story ? 140 : 90;
+      spChalkLine(cx, [[W / 2 - 55, by], [W / 2 - 55, by - ph]], 'rgba(245,245,240,.7)', 8);
+      spChalkLine(cx, [[W / 2 + 55, by], [W / 2 + 55, by - ph]], 'rgba(245,245,240,.7)', 8);
+      spChalkLine(cx, [[W / 2 - 55, by - ph * .35], [W / 2 + 55, by - ph * .35]], 'rgba(245,245,240,.7)', 8);
+      spChalkLine(cx, [[100, by], [W - 100, by]], 'rgba(245,245,240,.5)', 6, [20, 16]);
+      spChalk(cx, '#RugbyGymPro', W - 100, H - 70, 30, { align: 'right', color: 'rgba(245,245,240,.6)' });
+      spChalkFinish(ctx, layer);
+      // Un trozo de tiza apoyado en el marco
+      ctx.save(); ctx.translate(170, H - 36); ctx.rotate(-0.08);
+      ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      const cg = ctx.createLinearGradient(0, -9, 0, 9); cg.addColorStop(0, '#FFFFFF'); cg.addColorStop(1, '#D8D6CF');
+      ctx.fillStyle = cg; spRound(ctx, -55, -9, 110, 18, 8); ctx.fill(); ctx.restore();
+      // Foto instantánea pegada con cinta (encima de la tiza)
+      if (photo) {
+        const fw = L.fw, fh = Math.round(fw * .98), fx = W - fw - 110, fy = L.fy;
+        spPolaroid(ctx, spImg, fx, fy, fw, fh, 0.045, `${d.nombre || 'Jugador'}${d.num ? ' #' + d.num : ''}`);
+        spTape(ctx, fx + 40, fy + 6, story ? 190 : 140, story ? 52 : 40, -0.62, 5);
+        spTape(ctx, fx + fw - 30, fy + 12, story ? 190 : 140, story ? 52 : 40, 0.58, 8);
+      }
     }
 
     function spDraw() {
@@ -17315,6 +17435,7 @@
           </div>`;
         document.body.appendChild(el);
         spDraw();
+        if (!spBoardTried) spLoadBoard(() => { if (spBoardImg && spStyle === 'pizarra') spDraw(); });
       } catch (e) { console.error(e); showToast('No se pudo abrir la foto de la sesión'); }
     }
     function spClose() { const el = document.getElementById('spSheet'); if (el) el.remove(); }
