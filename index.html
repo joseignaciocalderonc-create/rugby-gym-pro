@@ -21912,6 +21912,20 @@
     #bitacoraCardsContainer .gravl-card, #bitacoraCardsContainer > * { scroll-margin-top: 84px; }
     html { scroll-padding-top: 76px; }
 
+    /* ===== v52 ===== */
+    .v52-block { margin: 0 0 10px; padding: 12px; border-radius: 14px; background: var(--rp-well); border: 1px solid var(--rp-line); }
+    .v52-h { margin: 0 0 2px; font-size: 14.5px; font-weight: 900; color: var(--rp-text); }
+    .v52-sub { margin: 0 0 6px; font-size: 12.5px; color: var(--rp-muted); line-height: 1.45; }
+    .v52-block .cal-rt { margin: 6px 0 0; }
+    .v52-empty { margin: 4px 0 14px; padding: 14px; border-radius: 14px; background: var(--rp-well); color: var(--rp-muted); font-size: 14px; text-align: center; }
+    .v52-card { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0 0 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rp-accent-line); background: var(--rp-tint); color: var(--rp-text); font-size: 14px; font-weight: 800; text-align: left; }
+    .v52-card b { color: var(--rp-accent); }
+    .v52-fix { margin: 4px 0 6px; }
+    .v52-fix summary { cursor: pointer; padding: 10px 2px; font-size: 14px; font-weight: 900; color: var(--rp-accent); list-style: none; }
+    .v52-fix summary::-webkit-details-marker { display: none; }
+    .v52-fix[open] summary { margin-bottom: 6px; }
+    .v52-note { width: 100%; }
+
 </style>
 <script id="v50js">
     // =====================================================================
@@ -22364,6 +22378,190 @@
         return r;
       };
     }
+
+    // =====================================================================
+    // v52 · "No fui / Descansé" de verdad (borra lo registrado y cambia el color),
+    // días pasados muestran solo lo que hiciste y la rutina se corre sola.
+    // =====================================================================
+    function v52Backup(dk) {
+      const h = appState.history || {}, sd = appState.sessionsDone || {}, dc = appState.dayClosed || {}, cd = appState.cards || {};
+      const it = (appState.calendar || []).find(c => dateKey(new Date(calYM().y, calYM().m, c.dayNumber)) === dk);
+      appState.v52Undo = { date: dateKey(), dk, day: it ? it.dayNumber : 0, estado: it ? it.estado : '', history: h[dk] ? JSON.parse(JSON.stringify(h[dk])) : null, sess: sd[dk] || null, closed: dc[dk] ? Object.assign({}, dc[dk]) : null, card: cd[dk] ? Object.assign({}, cd[dk]) : null, revealed: appState.spRevealed || null };
+    }
+    // Deshacer también devuelve lo que se borró ese día
+    {
+      const dsUndoV52 = dsUndo;
+      dsUndo = function() {
+        const u = appState.v52Undo;
+        if (u && u.date === dateKey()) {
+          const put = (obj, name, v) => { if (!appState[name]) appState[name] = {}; if (v) appState[name][u.dk] = v; else delete appState[name][u.dk]; };
+          put(null, 'history', u.history); put(null, 'sessionsDone', u.sess); put(null, 'dayClosed', u.closed); put(null, 'cards', u.card);
+          if (u.revealed) appState.spRevealed = u.revealed;
+          appState.v52Undo = null;
+        }
+        if (dsUndoAvailable()) {
+          const r = dsUndoV52.apply(this, arguments);
+          try { if (u && u.day) { const it = appState.calendar.find(c => c.dayNumber === u.day); if (it && u.estado) { it.estado = u.estado; saveState(false); renderCalendar(); } } } catch (e) {}
+          return r;
+        }
+        saveState(true); showToast('Listo, volvió como estaba'); try { renderCalendar(); } catch (e) {}
+      };
+    }
+    function v52Clear(dk) {
+      try { delete (appState.history || {})[dk]; } catch (e) {}
+      try { delete (appState.sessionsDone || {})[dk]; } catch (e) {}
+      try { delete (appState.cards || {})[dk]; } catch (e) {}
+      try { if (typeof galThumbs !== 'undefined') galThumbs.delete(dk); } catch (e) {}
+    }
+    function v52InWeek(dayNum) {
+      try { const k = dsCtx(); return calYM().m === new Date().getMonth() && k.week.some(c => c.dayNumber === dayNum) ? k : null; } catch (e) { return null; }
+    }
+    function v52Miss(dayNum, kind) {
+      const k = calDayInfo(dayNum);
+      if (!k.item) return;
+      dsClose();
+      v52Backup(k.dk);
+      v52Clear(k.dk);
+      const motivo = kind === 'rest' ? 'Descanso' : '';
+      const code = k.code || '';
+      const closed = (appState.dayClosed = appState.dayClosed || {});
+      // HOY: si tenía rutina de gimnasio, se pasa a mañana y el resto de la semana se corre
+      if (k.isToday) {
+        if (appState.spRevealed === dateKey()) delete appState.spRevealed;
+        delete closed[k.dk];
+        const W = v52InWeek(dayNum);
+        if (k.planDay && W && W.today < W.sun) {
+          k.item.estado = 'Pendiente';
+          dsPostpone();
+          closed[k.dk] = { code, estado: 'No realizado', motivo, at: Date.now(), cal: 1 };
+          saveState(false);
+          try { renderCalendar(); } catch (e) {}
+          return;
+        }
+        if (k.planDay) { k.item.estado = 'No realizado'; closed[k.dk] = { code, estado: 'No realizado', motivo, at: Date.now(), cal: 1 }; }
+        saveState(true);
+        try { renderCalendar(); } catch (e) {}
+        dsSnack(kind === 'rest' ? '😴 Hoy: descanso' : '✗ Hoy: no fuiste', 'Deshacer', 'dsUndo()');
+        return;
+      }
+      // DÍA PASADO de esta semana con rutina: esa rutina pasa a hoy (si hoy aún no entrenas)
+      const W = v52InWeek(dayNum);
+      const todayBusy = W && (Object.values((appState.history || {})[dateKey()] || {}).some(it => it && it.d > 0) || (appState.dayClosed || {})[dateKey()]);
+      if (k.planDay && W && dayNum < W.today && !todayBusy && k.item.estado !== 'Cambiado') {
+        k.item.estado = 'Pendiente';
+        dsMakeToday(k.item.rutina, dayNum);
+        closed[k.dk] = { code, estado: 'No realizado', motivo, at: Date.now(), cal: 1 };
+        const O = calDayInfo(dayNum).item; if (O) O.motivo = motivo;
+        if (appState.dsLast) { appState.dsLast.msg = `${dsShort(k.item.rutina)} pasa a hoy y la semana se corre`; dsSnack(appState.dsLast.msg + '.'); }
+        saveState(false);
+        try { renderCalendar(); } catch (e) {}
+        return;
+      }
+      if (k.planDay) { k.item.estado = 'No realizado'; closed[k.dk] = { code, estado: 'No realizado', motivo, at: Date.now(), cal: 1 }; }
+      else delete closed[k.dk];
+      saveState(true);
+      try { renderCalendar(); } catch (e) {}
+      dsSnack(kind === 'rest' ? '😴 Anotado: descanso' : '✗ Anotado: no fuiste', 'Deshacer', 'dsUndo()');
+    }
+    {
+      const v5MarkV52 = v5Mark;
+      v5Mark = function(dayNum, kind) {
+        if (kind === 'miss' || kind === 'rest') return v52Miss(dayNum, kind);
+        return v5MarkV52.apply(this, arguments);
+      };
+    }
+
+    // ---------- Días pasados: solo lo que hiciste ----------
+    function v52DoneHtml(k) {
+      const parts = [];
+      const h = (appState.history || {})[k.dk];
+      const rows = h ? Object.values(h).filter(it => it && it.d > 0) : [];
+      const c = (appState.dayClosed || {})[k.dk];
+      if (rows.length) {
+        const vol = rows.reduce((a, it) => a + (it.vol || 0), 0);
+        parts.push(`<div class="v52-block"><p class="v52-h">🏋️ Gimnasio${c && c.code ? ` · ${escapeHtml(c.code)}` : ''}${c && c.estado === 'Parcial' ? ' · a medias' : ''}</p>
+          <p class="v52-sub">${rows.length} ejercicios${vol ? ` · ${Math.round(vol).toLocaleString('es-CL')} kg movidos` : ''}${c && c.dur ? ` · ⏱ ${c.dur} min` : ''}</p>
+          <ol class="cal-rt">${rows.map(it => `<li><b>${escapeHtml(String(it.n || '').split('(')[0].trim())}</b><span>${it.d}/${it.t} series${it.kg ? ` · ${String(it.kg).replace('.', ',')} kg` : ''}</span></li>`).join('')}</ol></div>`);
+      } else if (c && (c.estado === 'Realizado' || c.estado === 'Parcial')) {
+        parts.push(`<div class="v52-block"><p class="v52-h">🏋️ Gimnasio${c.code ? ` · ${escapeHtml(c.code)}` : ''}${c.estado === 'Parcial' ? ' · a medias' : ''}</p><p class="v52-sub">Marcado como hecho${c.dur ? ` · ⏱ ${c.dur} min` : ''}, sin series anotadas.</p></div>`);
+      }
+      try {
+        const f = kcField(k.dk);
+        if (f.length) parts.push(`<div class="v52-block"><p class="v52-h">🏉 Cancha</p><p class="v52-sub">${f.map(x => `${x.min} min · ${escapeHtml(x.int || '')}${x.kcal ? ` · ~${x.kcal} kcal` : ''}`).join('<br>')}</p></div>`);
+      } catch (e) {}
+      try { const m = appState.matches && appState.matches[k.dk]; if (m && m.played) parts.push(`<div class="v52-block"><p class="v52-h">🏉 Partido</p><p class="v52-sub">${m.min ? m.min + ' min jugados' : 'Jugado'}</p></div>`); } catch (e) {}
+      try { const cd = (appState.cards || {})[k.dk]; if (cd) parts.push(`<button type="button" class="v52-card" onclick="dsClose(); galView('${k.dk}')">🃏 Ver la carta de ese día <b>${escapeHtml((HOLO_TIERS[cd.tier] || {}).label || '')}</b></button>`); } catch (e) {}
+      if (!parts.length) {
+        if (c && c.estado === 'No realizado') return `<p class="v52-empty">${c.motivo === 'Descanso' ? '😴 Descansaste este día.' : '✗ No fuiste al gimnasio este día.'}</p>`;
+        if (k.item && k.item.estado === 'Cambiado') return `<p class="v52-empty">🔁 Esta rutina se hizo otro día${k.item.swapTo ? ` (el ${k.item.swapTo})` : ''}.</p>`;
+        return '<p class="v52-empty">No registraste entrenamiento este día.</p>';
+      }
+      return parts.join('');
+    }
+    {
+      const calDaySheetV52 = calDaySheet;
+      calDaySheet = function(dayNum, view) {
+        const k = calDayInfo(dayNum);
+        if (!k.item || !k.past || view === 'ver') return calDaySheetV52.apply(this, arguments);
+        try {
+          const old = document.getElementById('dsSheet'); if (old) old.remove();
+          const opt = (ico, t, js, cls) => `<button type="button" class="v5-mark ${cls || ''}" onclick="${js}"><i>${ico}</i><b>${t}</b></button>`;
+          const el = document.createElement('div');
+          el.id = 'dsSheet';
+          el.innerHTML = `
+            <div class="ds-back" onclick="dsClose()"></div>
+            <div class="ds-sheet" role="dialog" aria-modal="true" aria-labelledby="calSheetTitle">
+              <div class="ds-grip" aria-hidden="true"></div>
+              <h3 id="calSheetTitle">${escapeHtml(k.label.replace(/^./, c => c.toUpperCase()))}</h3>
+              <p class="ds-sub">Lo que hiciste este día</p>
+              ${v52DoneHtml(k)}
+              <details class="v52-fix"><summary>✏️ Corregir este día</summary>
+                <div class="v5-marks">
+                  ${opt('🏋️', 'Gimnasio', `v5Mark(${dayNum},'gym')`, 'is-ok')}
+                  ${opt('½', 'A medias', `v5Mark(${dayNum},'half')`)}
+                  ${opt('🏉', 'Cancha', `v5Mark(${dayNum},'field')`)}
+                  ${opt('🏋️🏉', 'Gimnasio y cancha', `v5Mark(${dayNum},'both')`, 'is-ok')}
+                  ${opt('😴', 'Descansé', `v5Mark(${dayNum},'rest')`)}
+                  ${k.planDay ? opt('✗', 'No fui', `v5Mark(${dayNum},'miss')`, 'is-miss') : ''}
+                </div>
+                <button type="button" class="ds-opt v52-note" onclick="v5EditDay(${dayNum})"><b>📝 Anotar una nota o cambiar la rutina</b></button>
+              </details>
+              <button type="button" class="ds-cancel" onclick="dsClose()">Cerrar</button>
+            </div>`;
+          document.body.appendChild(el);
+        } catch (e) { console.error(e); }
+      };
+    }
+
+    // ---------- Corrimiento automático: también para los días marcados "No fui" ----------
+    // Al abrir la app, si un día de gimnasio de esta semana quedó sin hacer (pendiente o "No fui"),
+    // esa rutina pasa a hoy y el resto se corre. Se puede deshacer.
+    function v52CatchUp() {
+      try {
+        if (appState.v52Auto === dateKey() || appState.dsSkip === dateKey()) return;
+        const k = dsCtx();
+        if (!k.T || dsTodayDone(k)) return;
+        if (Object.values((appState.history || {})[dateKey()] || {}).some(it => it && it.d > 0)) return;
+        appState.v52Auto = dateKey();
+        const ymd = d => `${k.y}-${String(k.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const miss = k.week.find(c => c.dayNumber < k.today && dsIsGym(c) && (c.estado === 'Pendiente' || (c.estado === 'No realizado' && !c.swapTo)) && dsAfterStart(k, c.dayNumber)
+          && !Object.values((appState.history || {})[ymd(c.dayNumber)] || {}).some(it => it && it.d > 0));
+        if (!miss) { saveState(false); return; }
+        // Si hoy ya tiene su propia rutina pendiente, la atrasada va primero y todo se corre un día
+        const r = miss.rutina, d = miss.dayNumber;
+        miss.estado = 'Pendiente';
+        dsMakeToday(r, d);
+        const O = k.cal.find(c => c.dayNumber === d);
+        if (O) { O.estado = 'Cambiado'; O.swapTo = k.today; }
+        appState.dsLast = { date: dateKey(), msg: `No entrenaste el ${dsLbl(k, d)}: hoy toca ${dsShort(r)} y la semana se corrió` };
+        saveState(false);
+        dsSnack(appState.dsLast.msg + '.');
+        dsRefresh();
+      } catch (e) { console.error(e); }
+    }
+    window.addEventListener('load', () => setTimeout(v52CatchUp, 3200));
+    // También al volver a la app al día siguiente sin cerrarla
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(v52CatchUp, 800); });
 
 </script>
 <script>
