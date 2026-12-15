@@ -21938,6 +21938,20 @@
     .v53-prof[open] summary { margin-bottom: 12px; }
     .rk-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .rk-tabs button { flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
 
+    /* ===== v54 · instalar desde la pantalla de entrada ===== */
+    .v54-install { margin: 18px 0 4px; padding: 14px; border-radius: 18px; background: var(--rp-tint); border: 1px solid var(--rp-accent-line); text-align: left; }
+    .v54-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .v54-logo { font-size: 30px; }
+    .v54-row b { display: block; font-size: 16px; color: var(--rp-text); }
+    .v54-row small { display: block; font-size: 12.5px; line-height: 1.4; color: var(--rp-muted); }
+    .v54-go { width: 100%; }
+    .v54-steps { font-size: 13.5px; line-height: 1.5; color: var(--rp-text); }
+    .v54-steps ol { margin: 4px 0 8px; padding-left: 20px; } .v54-steps li { margin: 3px 0; } .v54-steps p { margin: 0 0 6px; }
+    .v54-small { font-size: 12px !important; color: var(--rp-muted); }
+    .v54-ico { font-size: 13px; }
+    .v54-done { display: block; margin: 8px auto 0; font-size: 12.5px; color: var(--rp-muted) !important; text-align: center; }
+    .v54-quiet { display: block; margin: 14px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--rp-accent); font-size: 13.5px; font-weight: 800; }
+
 </style>
 <script id="v50js">
     // =====================================================================
@@ -22760,6 +22774,80 @@
         <button type="button" class="mj-btn is-sec" onclick="rkLoad(true)">Actualizar</button>
       </div>${profile}`;
     };
+
+    // =====================================================================
+    // v54 · Botón para instalar la app en la pantalla de entrada (crear cuenta / entrar).
+    // Solo si aún no está instalada. Un toque en Chrome, Edge, Samsung y Opera; en iPhone
+    // y otros navegadores, los pasos exactos para ese navegador.
+    // =====================================================================
+    function v54Browser() {
+      const ua = navigator.userAgent || '';
+      const p = installPlatform();
+      return Object.assign({}, p, {
+        samsung: /SamsungBrowser/i.test(ua), firefox: /Firefox|FxiOS/i.test(ua), iosChrome: /CriOS/i.test(ua),
+        chromeAndroid: p.isAndroid && /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|OPR|Firefox/i.test(ua) && !p.inApp,
+        desktop: !p.isIOS && !p.isAndroid
+      });
+    }
+    function v54Installed() { return isStandaloneApp() || appMarkedInstalled() || !/^https?:$/.test(location.protocol); }
+    let v54Open = false;
+    function v54Steps(b) {
+      const share = '<span class="v54-ico">⬆️</span>';
+      if (b.inApp) return `<p>Estás dentro de otra app (WhatsApp, Instagram…). Para instalarla:</p><ol><li>Toca <b>⋮</b> o <b>⋯</b> arriba.</li><li>Elige <b>"Abrir en el navegador"</b>${b.isIOS ? ' (Safari)' : ' (Chrome)'}.</li><li>Ahí vuelve a tocar <b>Instalar la app</b>.</li></ol><button type="button" class="mj-btn is-sec" onclick="copyAppLink()">Copiar enlace</button>`;
+      if (b.isIOS && b.iosChrome) return `<ol><li>Toca ${share} <b>Compartir</b> (arriba a la derecha).</li><li>Elige <b>"Agregar a pantalla de inicio"</b>.</li><li>Toca <b>Agregar</b>.</li></ol>`;
+      if (b.isIOS) return `<ol><li>Toca ${share} <b>Compartir</b> en la barra de abajo de Safari.</li><li>Desliza y elige <b>"Agregar a inicio"</b>.</li><li>Toca <b>Agregar</b>.</li></ol><p class="v54-small">Apple no permite instalar con un solo toque: son estos 3 pasos, una sola vez.</p>`;
+      if (b.samsung) return `<ol><li>Toca el menú <b>☰</b> abajo a la derecha.</li><li>Elige <b>"Agregar página a"</b> → <b>"Pantalla de inicio"</b>.</li></ol>`;
+      if (b.firefox) return `<ol><li>Toca el menú <b>⋮</b>.</li><li>Elige <b>"Instalar"</b> o <b>"Agregar a pantalla de inicio"</b>.</li></ol>`;
+      if (b.desktop) return `<ol><li>En la barra de direcciones toca el ícono <b>Instalar</b> (una pantalla con flecha).</li><li>Confirma con <b>Instalar</b>.</li></ol>`;
+      return `<ol><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>"Instalar aplicación"</b> o <b>"Agregar a la pantalla principal"</b>.</li></ol>`;
+    }
+    function v54Html() {
+      if (v54Installed()) return '';
+      const b = v54Browser();
+      if (installPromptEvent) {
+        return `<div class="v54-install"><div class="v54-row"><span class="v54-logo">📲</span><span><b>Instala Rugby Gym Pro</b><small>Con su ícono en tu pantalla y funciona sin internet en el gimnasio.</small></span></div>
+          <button type="button" class="mj-btn v54-go" onclick="v54Install()">Instalar la app</button>
+          <button type="button" class="mj-link v54-done" onclick="v54Done()">Ya la tengo instalada</button></div>`;
+      }
+      // Chrome en Android sin oferta de instalación: lo más probable es que ya esté instalada → solo un enlace discreto
+      const quiet = b.chromeAndroid && !v54Open;
+      if (quiet) return `<button type="button" class="v54-quiet" onclick="v54Open=true; v54Sync()">📲 ¿Cómo instalar la app?</button>`;
+      return `<div class="v54-install"><div class="v54-row"><span class="v54-logo">📲</span><span><b>Instala Rugby Gym Pro</b><small>Queda con su ícono en tu pantalla de inicio. Es gratis y sin tienda.</small></span></div>
+        <div class="v54-steps">${v54Steps(b)}</div>
+        <button type="button" class="mj-link v54-done" onclick="v54Done()">Ya la tengo instalada</button></div>`;
+    }
+    async function v54Install() {
+      if (!installPromptEvent) { v54Open = true; v54Sync(); return; }
+      try { installPromptEvent.prompt(); const ch = await installPromptEvent.userChoice; if (ch && ch.outcome === 'accepted') markAppInstalled(); } catch (e) {}
+      installPromptEvent = null;
+      v54Sync();
+    }
+    function v54Done() { markAppInstalled(); v54Sync(); showToast('Listo: ábrela desde tu pantalla de inicio'); }
+    function v54Sync() {
+      const body = document.getElementById('authBody');
+      if (!body) return;
+      body.querySelectorAll('.v54-install, .v54-quiet').forEach(e => e.remove());
+      const g = document.getElementById('authGate');
+      if (!g || g.hidden) return;
+      const html = v54Html();
+      if (html) body.insertAdjacentHTML('beforeend', html);
+    }
+    (function v54Watch() {
+      const body = document.getElementById('authBody');
+      if (!body) { setTimeout(v54Watch, 400); return; }
+      new MutationObserver(() => { if (!body.querySelector('.v54-install, .v54-quiet') && !v54Busy) { v54Busy = true; v54Sync(); setTimeout(() => { v54Busy = false; }, 0); } }).observe(body, { childList: true });
+      const g = document.getElementById('authGate');
+      if (g) new MutationObserver(() => v54Sync()).observe(g, { attributes: true, attributeFilter: ['hidden'] });
+      v54Sync();
+    })();
+    var v54Busy = false;
+    window.addEventListener('beforeinstallprompt', () => setTimeout(v54Sync, 50));
+    window.addEventListener('appinstalled', () => { markAppInstalled(); setTimeout(v54Sync, 50); });
+    // La ventana flotante de instalación no aparece encima de la pantalla de entrada (ahí ya está el botón)
+    if (typeof shouldShowInstallBubble === 'function') {
+      const shouldShowInstallBubbleV54 = shouldShowInstallBubble;
+      shouldShowInstallBubble = function() { if (gateOpen()) return false; return shouldShowInstallBubbleV54.apply(this, arguments); };
+    }
 
 </script>
 <script>
