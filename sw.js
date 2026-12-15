@@ -1,5 +1,5 @@
 // Rugby Gym Pro: guarda la app para que funcione sin internet
-const CACHE = 'rugby-gym-pro-202611251101';
+const CACHE = 'rugby-gym-pro-202612151142';
 const FILES = ['./', './index.html', './servidor-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -20,12 +20,18 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
-  // Resto: primero la red, pidiendo siempre la versión más nueva; sin conexión, la copia guardada
-  e.respondWith(
-    fetch(req, { cache: 'no-cache' }).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
-  );
+  // Resto: primero la red, pidiendo siempre la versión más nueva. Si la señal es mala y no responde
+  // en 2,5 segundos, abre al tiro con la copia guardada y la descarga sigue por detrás para la próxima vez.
+  const net = fetch(req, { cache: 'no-cache' }).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(new Promise(resolve => {
+    let done = false;
+    const fallback = () => caches.match(req).then(r => r || caches.match('./index.html'));
+    const timer = setTimeout(() => fallback().then(r => { if (r && !done) { done = true; resolve(r); } }), 2500);
+    net.then(res => { if (!done) { done = true; clearTimeout(timer); resolve(res); } })
+      .catch(() => fallback().then(r => { if (!done) { done = true; clearTimeout(timer); resolve(r || Response.error()); } }));
+  }));
 });
