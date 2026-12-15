@@ -21893,6 +21893,25 @@
     .v5-side-ico { width: 20px; height: 20px; flex: 0 0 auto; }
     .ds-snack:not(.is-on) { pointer-events: none !important; }
 
+    /* ===== v51 ===== */
+    /* Ventanas siempre por encima de la barra inferior (antes quedaban tapadas) */
+    .sheet-ov { z-index: 90 !important; }
+    .alert-ov { z-index: 90 !important; }
+    #techniqueModal, #resetModal { z-index: 90 !important; }
+    #exSheet .sheet-card { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    body:has(#exSheet:not(.hidden):not([hidden])) .first-tip, body:has(#techniqueModal:not(.hidden)) .first-tip { display: none !important; }
+    /* Menú lateral: solo lo que NO está en la barra de abajo */
+    .side-nav .v51-main { display: none !important; }
+    @media (min-width: 1100px) { .side-nav .v51-main { display: flex !important; } .side-nav p.v51-main { display: block !important; } }
+    .v51-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: var(--rp-text); font-size: 15px; font-weight: 700; text-align: left; }
+    .v51-item i { width: 26px; font-style: normal; font-size: 19px; text-align: center; }
+    .v51-item small { display: block; font-size: 11.5px; font-weight: 500; color: var(--rp-muted); }
+    .v51-item:active { background: var(--rp-tint); }
+    /* El panel de días de la Rutina ya no queda pegado arriba: tapaba el nombre y los botones del ejercicio */
+    #tab-bitacora .selector-card.sticky { position: relative !important; top: auto !important; }
+    #bitacoraCardsContainer .gravl-card, #bitacoraCardsContainer > * { scroll-margin-top: 84px; }
+    html { scroll-padding-top: 76px; }
+
 </style>
 <script id="v50js">
     // =====================================================================
@@ -22267,6 +22286,84 @@
     v5MountRankNav(); v5MountRankSide();
     v5RankSection();
     setTimeout(() => { v5MountRankNav(); v5MountRankSide(); v5RankSection(); try { syncBottomNav(); } catch (e) {} }, 600);
+
+    // =====================================================================
+    // v51 · Menús sin repetir: la barra de abajo tiene las secciones del día a día
+    // y el menú lateral solo lo demás, ordenado por prioridad.
+    // =====================================================================
+    const V51_NAV = ['inicio', 'bitacora', 'calendario', 'nutri', 'avance', 'ranking'];
+    function v51OrderNav() {
+      try {
+        BOTTOM_TABS.sort((a, b) => V51_NAV.indexOf(a[0]) - V51_NAV.indexOf(b[0]));
+        const nav = document.getElementById('proBottomNav');
+        if (!nav) return;
+        V51_NAV.forEach(k => { const b = document.getElementById('bnav_' + k); if (b) nav.appendChild(b); });
+      } catch (e) {}
+    }
+    function v51Go(js) { try { closeSideNav(); } catch (e) {} setTimeout(() => { try { (new Function(js))(); } catch (e) { console.error(e); } }, 120); }
+    function v51ScrollTo(sel, test) {
+      setTimeout(() => {
+        let el = null;
+        if (test) el = [...document.querySelectorAll(sel)].find(e => test.test(e.textContent || ''));
+        else el = document.querySelector(sel);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 350);
+    }
+    const V51_SIDE = [
+      ['Tu cuenta', [
+        ['👤', 'Cuenta y perfil', 'Tus datos y tu posición', "switchTab('datos')"],
+        ['🛡️', 'Mi club', 'Escudo, colores e Instagram', "switchTab('datos'); v51ScrollTo('#clubBox')"],
+        ['👥', 'Equipo / preparador', 'Únete con el código de tu preparador', "switchTab('datos'); v51ScrollTo('#mjAccount .mj-card', /Equipo/)"]
+      ]],
+      ['Entrenamiento extra', [
+        ['🏠', 'Entrenamiento en casa', 'Cuello y bandas', "switchTab('bitacora'); v51ScrollTo('[data-home=neck]')"],
+        ['🩹', 'Volver de una lesión', 'Adapta tu rutina 2 a 4 semanas', "mjInjuryOpen()"],
+        ['⏱️', 'Pruebas físicas', 'Salto, 40 m y Bronco', "mjTestOpen()"],
+        ['🎵', 'Música para entrenar', 'Tus listas de YouTube y Spotify', "musicSettings()"]
+      ]],
+      ['Tus logros', [
+        ['🃏', 'Mis cartas', 'Todas tus cartas Cromo', "galOpen('')"],
+        ['📋', 'Carta del mes', 'Tu resumen para compartir', "mjSummaryOpen('mes')"],
+        ['📊', 'Informe del mes', 'Recomendaciones para el próximo mes', "switchTab('informe')"]
+      ]],
+      ['Ayuda', [
+        ['📖', 'Guía de ejercicios', 'Cómo se hace cada ejercicio', "switchTab('manual')"],
+        ['❓', 'Cómo usar la app', 'La guía de 3 pasos', "mjTourOpen(0)"],
+        ['ℹ️', 'Quiénes somos', '', "switchTab('nosotros')"]
+      ]]
+    ];
+    function v51Side() {
+      const side = document.getElementById('sideNav');
+      if (!side || side.querySelector('.v51-group')) return;
+      // Lo que ya está en la barra de abajo se oculta en el teléfono (en computador se mantiene)
+      ['inicio', 'bitacora', 'calendario', 'avance', 'nutri', 'ranking', 'manual', 'datos'].forEach(k => { const b = document.getElementById('navBtn_' + k); if (b) b.classList.add('v51-main'); });
+      side.querySelectorAll('p.side-group').forEach(p => p.classList.add('v51-main'));
+      const before = document.getElementById('sideInstallBtn') || side.querySelector('.side-foot');
+      const html = V51_SIDE.map(([g, items]) => `<p class="side-group v51-group">${g}</p>` + items.map(([ic, t, s, js]) =>
+        `<button type="button" class="v51-item" onclick="v51Go(${escapeHtml(JSON.stringify(js))})"><i aria-hidden="true">${ic}</i><span>${t}${s ? `<small>${s}</small>` : ''}</span></button>`).join('')).join('');
+      if (before) before.insertAdjacentHTML('beforebegin', html); else side.insertAdjacentHTML('beforeend', html);
+    }
+    v51OrderNav(); v51Side();
+    setTimeout(() => { v51OrderNav(); v51Side(); try { syncBottomNav(); } catch (e) {} }, 700);
+    // Al cambiar un ejercicio, la tarjeta queda completa a la vista (debajo de la barra de arriba)
+    {
+      const changeSlotVariantV51 = changeSlotVariant;
+      changeSlotVariant = function(slotId) {
+        const r = changeSlotVariantV51.apply(this, arguments);
+        setTimeout(() => {
+          try {
+            const btn = document.querySelector(`[onclick*="openSwapSheet('${slotId}')"]`);
+            const card = btn && btn.closest('.gravl-card');
+            if (card) {
+              const head = document.querySelector('header.sticky, body > div.sticky, .sticky.top-0');
+              const off = (head ? head.getBoundingClientRect().height : 68) + 12;
+              window.scrollTo({ top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - off), behavior: 'smooth' });
+            }
+          } catch (e) {}
+        }, 160);
+        return r;
+      };
+    }
 
 </script>
 <script>
