@@ -5,7 +5,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <meta name="theme-color" content="#0A0A0B">
+  <meta name="theme-color" content="#0B1220">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,14 +21,14 @@
   <script src="servidor-config.js"></script>
   <script>window.RGP_SERVER_URL = window.RGP_SERVER_URL || '';</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
   <script>
     window.tailwind = window.tailwind || {};
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: { sans: ['Archivo', 'sans-serif'] },
           colors: {
             navy: { 950: '#060D17', 900: '#0D1B2A', 800: '#16243A', 700: '#243856', 600: '#415A77' },
             teal: { 700: '#335C67', 500: '#14B8A6' }
@@ -21952,6 +21952,153 @@
     .v54-done { display: block; margin: 8px auto 0; font-size: 12.5px; color: var(--rp-muted) !important; text-align: center; }
     .v54-quiet { display: block; margin: 14px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--rp-accent); font-size: 13.5px; font-weight: 800; }
 
+</style>
+<style id="v60-visual">
+    /* =====================================================================
+       v60 · NOCHE DE PARTIDO — capa visual final (solo apariencia)
+       Azul de estadio de noche, turquesa de la marca y naranja bengala.
+       Archivo en una sola familia: ancha en títulos, condensada en números.
+       ===================================================================== */
+    :root {
+      --ed-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --ed-mono: 'Archivo', system-ui, sans-serif;
+      --v6-flare: #FF8A4C;
+      --v6-r-hero: 24px; --v6-r-card: 18px; --v6-r-ctl: 12px;
+    }
+    /* Paleta por defecto (Pro): azul noche + turquesa */
+    html body.pal-pro.pal-pro:not(.theme-lite):not(.pal-escorpiones) {
+      --rp-bg: #0B1220; --rp-surface: #121B2D; --rp-surface-hi: #1A2640; --rp-well: #08101C;
+      --rp-accent: #2DD4BF; --rp-ink: #03211D; --rp-accent-hi: #6EE7D7; --rp-lime: var(--v6-flare);
+      --rp-tint: rgba(45, 212, 191, 0.12); --rp-accent-line: rgba(110, 231, 215, 0.38);
+      --rp-line: rgba(148, 170, 210, 0.13); --rp-text: #EEF3FA; --rp-muted: #8D9BB5;
+      --ed-line-hi: rgba(148, 170, 210, 0.28); --rp-grad: linear-gradient(135deg, #2DD4BF, #14A89A);
+      background: #0B1220 !important;
+    }
+    /* Demás selecciones: los neutros toman un leve tinte del color del equipo */
+    html body:not(.pal-pro):not(.pal-escorpiones):not(.theme-lite) {
+      --rp-bg: color-mix(in srgb, var(--rp-accent) 4%, #0A0D14);
+      --rp-surface: color-mix(in srgb, var(--rp-accent) 7%, #11151E);
+      --rp-surface-hi: color-mix(in srgb, var(--rp-accent) 10%, #181D28);
+      --rp-well: color-mix(in srgb, var(--rp-accent) 4%, #080B11);
+      --rp-line: rgba(160, 175, 200, 0.13); --rp-muted: #959DAE;
+    }
+    html body:not(.pal-escorpiones):not(.theme-lite) { background: var(--rp-bg) !important; }
+
+    /* ---------- Tipografía ---------- */
+    html body { font-family: var(--ed-sans) !important; font-feature-settings: normal; font-size-adjust: none; }
+    html body h1, html body h2, html body h3, .alert-title, .auth-title, .checkin-title, .about-card h2, .rk-title {
+      font-family: var(--ed-sans) !important; font-stretch: 112%; font-weight: 800 !important; letter-spacing: -0.015em !important; line-height: 1.12;
+    }
+    /* Etiquetas en frase normal, sin mayúsculas forzadas */
+    html body .uppercase, .alert-eyebrow, .settings-title, .auth-section, .ex-eyebrow, .stat-label, .home-eyebrow, .home-section, .home-stat-top, .palette-label, .radar-label {
+      text-transform: none !important; letter-spacing: 0 !important;
+    }
+    .alert-eyebrow, .ex-eyebrow, .stat-label, .auth-section, .settings-title, .home-section { font-size: 13px !important; font-weight: 650 !important; }
+    /* Números como marcador: condensados y de ancho fijo */
+    input[type="number"], .stat-value, .about-num, #kpiRealizados, #kpiLesionado, #kpiPendientes, #kpiPorcentaje,
+    #headerTimerDisplay, .day-pct, .rest-digits, .home-stat b, .home-day b, .home-ring text, #sessionClockTime, .v5-mark b {
+      font-family: var(--ed-sans) !important; font-stretch: 78%; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: 0;
+    }
+    #kpiRealizados, #kpiLesionado, #kpiPendientes, #kpiPorcentaje, .stat-value { font-size: 30px !important; line-height: 1 !important; }
+
+    /* ---------- Encabezado ---------- */
+    header.sticky { background-color: color-mix(in srgb, var(--rp-bg) 82%, transparent) !important; border-bottom: 1px solid var(--rp-line) !important; }
+    header.sticky h1 { font-stretch: 100%; font-weight: 850 !important; font-size: 15px !important; letter-spacing: -0.01em !important; text-transform: none !important; }
+    .install-pill { background: transparent !important; border: 1px solid var(--rp-accent-line) !important; color: var(--rp-accent-hi, var(--rp-accent)) !important; font-weight: 700 !important; box-shadow: none !important; }
+    .side-btn { border-radius: var(--v6-r-ctl) !important; border: 1px solid var(--rp-line) !important; background: var(--rp-surface) !important; }
+
+    /* ---------- Superficies ---------- */
+    html body .rounded-2xl, html body .rounded-3xl { border-radius: var(--v6-r-card) !important; }
+    html body .rounded-xl { border-radius: var(--v6-r-ctl) !important; }
+    .gravl-card, .settings-card, .about-card, .checkin-card, .position-card, .day-report, .guide-step, .selector-card, .home-casa, .v53-prof {
+      border-radius: var(--v6-r-card) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+    }
+    .selector-card { background: var(--rp-surface) !important; border: 1px solid var(--rp-line) !important; }
+    .stat-tile { border-radius: 14px !important; }
+
+    /* ---------- Botones ---------- */
+    .checkin-go, .settings-btn.is-primary, html body .bg-emerald-600, html body .bg-emerald-500, .home-cta {
+      border-radius: var(--v6-r-ctl) !important; font-weight: 750 !important; letter-spacing: 0 !important;
+    }
+    .checkin-alt, .settings-btn, .ghost-btn, .news-btn, .reg-edit.is-box { border-radius: var(--v6-r-ctl) !important; }
+    .palette-select, .set-input, .vol-select, html body input[type="text"], html body input[type="email"], html body input[type="tel"], html body input[type="password"],
+    html body input[type="number"], html body input[type="date"], html body input[type="search"], html body select, html body textarea { border-radius: var(--v6-r-ctl) !important; }
+
+    /* ---------- Inicio ---------- */
+    .home-page { gap: 16px; }
+    .home-head .home-who b { font-stretch: 118%; font-weight: 850; font-size: 22px; letter-spacing: -0.015em; }
+    .home-hello { font-size: 13px; }
+    .home-avatar { background: conic-gradient(from 200deg, var(--rp-accent), var(--rp-lime), var(--rp-accent)) !important; }
+    .home-gear { border-radius: var(--v6-r-ctl) !important; }
+    .home-week { border-radius: var(--v6-r-card) !important; padding: 8px !important; gap: 4px !important; }
+    .home-day { border-radius: 12px !important; padding: 8px 0 !important; }
+    .home-day small { font-weight: 650 !important; }
+    .home-day b { font-size: 18px !important; }
+    .home-day.is-match i { background: var(--rp-lime) !important; }
+
+    /* Tarjeta de hoy: marcador de partido con franja de camiseta y líneas de cancha */
+    .home-today {
+      position: relative; overflow: hidden; flex-wrap: wrap; padding: 26px 20px 20px !important; border-radius: var(--v6-r-hero) !important;
+      border: 1px solid var(--rp-accent-line) !important;
+      background:
+        linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.05) calc(50% - 0.5px), rgba(255, 255, 255, 0.05) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0 6px, transparent 6px 12px) 78% 0 / 1px 100% no-repeat,
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0 6px, transparent 6px 12px) 22% 0 / 1px 100% no-repeat,
+        radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--rp-accent) 22%, transparent), transparent 60%),
+        linear-gradient(160deg, var(--rp-surface-hi), var(--rp-surface)) !important;
+    }
+    .home-today::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+      background: linear-gradient(180deg, var(--rp-accent) 0 3px, transparent 3px 4px, var(--rp-lime) 4px 6px);
+    }
+    .home-today.is-rest::before { background: var(--rp-line); }
+    .home-today > * { position: relative; }
+    .home-eyebrow { font-size: 13px !important; font-weight: 700 !important; color: var(--rp-accent-hi, var(--rp-accent)) !important; }
+    .home-today h2 { font-stretch: 115% !important; font-size: 23px !important; line-height: 1.04 !important; font-weight: 850 !important; letter-spacing: -0.02em !important; margin: 6px 0 6px !important; }
+    .home-today p { font-size: 14px !important; margin-bottom: 16px !important; }
+    .home-cta { min-height: 50px !important; padding: 0 24px !important; font-size: 15.5px !important; box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--rp-accent) 80%, transparent) !important; }
+    .home-ring { width: 92px !important; height: 92px !important; }
+    .home-ring-bg { stroke: rgba(255, 255, 255, 0.07) !important; stroke-width: 6 !important; }
+    .home-ring-fg { stroke-width: 6 !important; }
+    .home-ring text { font-size: 16px !important; }
+    .home-today a, .home-today .mj-link, .home-today button:not(.home-cta) { text-underline-offset: 3px; }
+
+    /* Indicadores */
+    .home-stats { gap: 12px !important; }
+    .home-stat { border-radius: var(--v6-r-card) !important; padding: 14px 14px 12px !important; gap: 6px !important; background: var(--rp-surface) !important; }
+    .home-stat-top { font-size: 13px !important; font-weight: 650 !important; color: var(--rp-muted) !important; }
+    .home-stat b { font-size: 24px !important; line-height: 1.05 !important; }
+    .home-stat small { font-size: 12.5px !important; }
+    .home-mini { border-radius: 10px !important; }
+    .home-casa { background: var(--rp-surface) !important; }
+
+    /* ---------- Rutina: tarjetas de ejercicio ---------- */
+    #bitacoraCardsContainer .gravl-card { border-left: 3px solid var(--rp-accent) !important; }
+    #bitacoraCardsContainer .gravl-card h3 { font-stretch: 108%; }
+
+    /* ---------- Barra inferior flotante ---------- */
+    html body nav#proBottomNav.pro-bottom {
+      left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 6px !important; gap: 2px;
+      border-radius: 22px !important; border: 1px solid var(--rp-line) !important;
+      background: color-mix(in srgb, var(--rp-surface) 90%, transparent) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(140%) !important; backdrop-filter: blur(16px) saturate(140%) !important;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+    html body nav#proBottomNav .pro-bottom-btn { color: var(--rp-muted) !important; opacity: 1 !important; min-height: 54px; border-radius: 16px !important; font-weight: 650 !important; }
+    html body nav#proBottomNav .pro-bottom-btn.is-active { background: var(--rp-accent) !important; color: var(--rp-ink) !important; font-weight: 800 !important; }
+    html body nav#proBottomNav .pro-bottom-btn span { font-size: 10.5px; }
+    body.has-pro-bottom { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+    body.has-pro-bottom .rest-clock, body.has-pro-bottom .toast-wrap, body.has-pro-bottom #toastContainer { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+    @media (min-width: 1100px) { body.has-pro-bottom { padding-bottom: 0 !important; } }
+
+    /* ---------- Entrada ---------- */
+    .auth-card { border-radius: var(--v6-r-hero) !important; }
+    .auth-card .checkin-go[onclick^="showAuthGate('signup')"] { background: transparent !important; color: var(--rp-accent-hi, var(--rp-accent)) !important; border: 1px solid var(--rp-accent-line) !important; }
+    .auth-title { font-stretch: 125% !important; font-size: 26px !important; }
+
+    /* Tema claro: mantener legibles los acentos nuevos */
+    body.theme-lite .home-today { background: var(--rp-surface) !important; }
+    @media (prefers-reduced-motion: reduce) { .home-cta { box-shadow: none !important; } }
 </style>
 <script id="v50js">
     // =====================================================================
