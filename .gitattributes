@@ -1,0 +1,9 @@
+# Saltos de línea siempre LF en el repositorio (evita diffs de archivo completo)
+* text=auto eol=lf
+
+# Archivos binarios: nunca se tocan
+*.gif binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.ico binary
