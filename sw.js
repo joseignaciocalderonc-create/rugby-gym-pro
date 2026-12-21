@@ -1,6 +1,7 @@
 // Rugby Gym Pro: guarda la app para que funcione sin internet
-const CACHE = 'rugby-gym-pro-202612211800';
-const FILES = ['./', './index.html', './servidor-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const CACHE = 'rugby-gym-pro-202612212000';
+const FILES = ['./', './index.html', './servidor-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
+  './logo/mark-main.png', './logo/mark-accent.png', './logo/mark-silver.png', './logo/full-main.png', './logo/full-accent.png', './logo/full-silver.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
