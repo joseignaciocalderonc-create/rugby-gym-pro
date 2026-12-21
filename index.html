@@ -16,7 +16,9 @@
   <script src="servidor-config.js"></script>
   <script>window.RGP_SERVER_URL = window.RGP_SERVER_URL || '';</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet">
+  <!-- Fuente sin bloquear la carga: la app aparece al tiro con la letra del sistema y cambia a Archivo cuando llega -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap" rel="stylesheet"></noscript>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body {
@@ -2940,7 +2942,7 @@
         <!-- Quick Theme Switcher (Original vs Lite) + Rest Timer Trigger -->
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="sessionClock" class="session-clock" hidden onclick="sessionClockInfo()" aria-label="Tiempo entrenando hoy"><span aria-hidden="true">⏱</span><span id="sessionClockTime">00:00</span></button>
-          <button type="button" id="installPill" class="install-pill" hidden onclick="showInstallBubble(true)" aria-label="Descargar la app en tu teléfono">📲 Descargar app</button>
+          <button type="button" id="installPill" class="install-pill" hidden onclick="showInstallBubble(true)" aria-label="Descargar app en tu teléfono">📲 Descargar app</button>
           
         </div>
       </div>
@@ -3816,7 +3818,7 @@
   <div id="installBackdrop" class="install-backdrop" hidden onclick="dismissInstallBubble()"></div>
   <div id="installBubble" class="install-bubble" hidden role="dialog" aria-label="Descargar la app"></div>
   <!-- Entrada a la cuenta (solo cuando la nube está activada) -->
-  <div id="authGate" class="auth-gate" hidden role="dialog" aria-modal="true">
+  <div id="authGate" class="auth-gate" hidden role="dialog" aria-modal="true" aria-label="Cuenta de Rugby Gym Pro">
     <div class="auth-card" id="authBody"></div>
   </div>
   <!-- Política de privacidad -->
@@ -21724,7 +21726,7 @@
     #traditionalCalendarGrid .cal-cell.is-sel { position: relative; z-index: 3; transform: scale(1.08); outline: 3px solid var(--rp-accent) !important; outline-offset: 2px; box-shadow: 0 0 0 6px var(--rp-tint), 0 8px 22px rgba(0,0,0,.45) !important; }
     #traditionalCalendarGrid .cal-cell.is-sel::after { content: '▲'; position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--rp-accent); }
     button[onclick^="selectLogDay("].is-sel { position: relative; outline: 3px solid var(--rp-accent) !important; outline-offset: 2px; box-shadow: 0 0 0 6px var(--rp-tint), 0 6px 16px rgba(0,0,0,.4) !important; transform: translateY(-2px); }
-    button[onclick^="selectLogDay("]:not(.is-sel) { opacity: .62; }
+    button[onclick^="selectLogDay("]:not(.is-sel) { opacity: .8; } /* .8: el texto chico sigue legible (contraste 4,5:1) */
     .v5-viendo { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: var(--rp-accent); color: var(--rp-ink); font-size: 9.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
     /* 4. Calendario con un toque: el panel viejo solo con "Cambiar rutina o anotar" */
     #selectedCalendarDayCard { display: none; }
