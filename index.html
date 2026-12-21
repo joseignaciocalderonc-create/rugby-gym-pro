@@ -1478,7 +1478,6 @@
     .admin-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 6px 0 4px; font-size: 13px; }
     .admin-info dt { color: var(--rp-muted); }
     .admin-info dd { margin: 0; color: var(--rp-text); word-break: break-word; }
-    .fig-gif { display: block; width: 100%; max-height: 260px; object-fit: contain; }
     .fig-svg[hidden] { display: none; }
     /* Burbuja: descarga la app */
     .install-bubble { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 80; max-width: 440px; margin: 0 auto; padding: 14px 14px 12px; border-radius: 20px; background: var(--rp-surface); border: 1px solid var(--rp-accent); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); display: grid; gap: 10px; animation: ibIn .35s ease-out; }
@@ -1556,13 +1555,6 @@
     .reg-edit { border: 0; background: transparent; color: var(--rp-accent); font-weight: 700; font-size: 13px; min-height: 36px; padding: 0 4px; cursor: pointer; }
     .ib-body ol { list-style: decimal; } .ib-body ol li { padding-left: 2px; }
     .swap-note.is-load { border-color: rgba(245, 158, 11, 0.45); }
-    /* Animación: más grande que la figura dibujada */
-    body .fig-stage:has(.fig-gif:not([hidden])) { height: auto; }
-    .fig-gif { max-height: none; aspect-ratio: 384 / 336; }
-    .fig-stage.is-loading { position: relative; min-height: 220px; }
-    .fig-stage.is-loading::after { content: 'Cargando animación…'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--rp-muted); }
-    .fig-stage.is-loading .fig-gif { opacity: 0; }
-    .fig-gif { transition: opacity .2s; }
     .pal-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pal-chip { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border-radius: 14px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-text); text-align: left; cursor: pointer; }
     .pal-chip.is-on { border: 2px solid var(--rp-accent); background: var(--rp-surface); }
@@ -1620,9 +1612,6 @@
     .pv-link { justify-self: center; border: 0; background: transparent; color: var(--rp-muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; min-height: 36px; cursor: pointer; }
     .pv-inline { border: 0; background: transparent; padding: 0; color: var(--rp-accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
     .profile-chip { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--rp-line); background: var(--rp-well); font-size: 12.5px; color: var(--rp-muted); }
-    .fig-equip { margin: 8px 0 0; font-size: 13px; color: var(--rp-muted); }
-    .fig-equip strong { color: var(--rp-text); }
-    .fig-equip-diff { color: #E8B04B; }
     /* ---------- Alimentación (sección propia) ---------- */
     .nutri-page { display: grid; gap: 12px; }
     .nutri-title h2 { margin: 0; font-size: 22px; font-weight: 800; color: var(--rp-text); letter-spacing: -0.01em; }
@@ -9227,92 +9216,6 @@
       return getMovementParts(variant.nombre).map(p => ({ ...p, figure: buildFigure(p.key) }));
     }
 
-    // Nombre de archivo para la animación propia de un ejercicio: animaciones/<nombre-sin-tildes>.gif
-    function gifSlug(text) {
-      return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-    }
-    // Animaciones separadas para forwards y backs, según la posición del jugador
-    function gifRole() {
-      return appState && appState.userData && appState.userData.rolGrupo === 'BACK' ? 'back' : 'forward';
-    }
-    // Versión de las animaciones: al cambiarlas se sube este número y el teléfono no muestra las antiguas
-    const ANIM_VERSION = 3;
-    function gifEnabled() { return /^https?:$/.test(location.protocol); }
-    function gifUrl(path) { return `animaciones/${path}.gif?v=${ANIM_VERSION}`; }
-    // Mientras carga no se muestra la figura dibujada; solo aparece si no hay animación
-    function gifLoaded(img) {
-      const stage = img.parentElement;
-      if (stage) stage.classList.remove('is-loading');
-      // Si cargó una animación propia de ese equipo, ya no hace falta la aclaración
-      const generic = (img.dataset.generic || '').split('|');
-      const isGeneric = generic.some(g => g && img.src.endsWith(g));
-      const note = stage && stage.nextElementSibling && stage.nextElementSibling.querySelector('.fig-equip-diff');
-      if (note && !isGeneric) note.remove();
-    }
-    function gifFailed(img) {
-      const l = (img.dataset.alt || '').split('|').filter(Boolean);
-      if (l.length) { img.dataset.alt = l.slice(1).join('|'); img.src = l[0]; return; }
-      const stage = img.parentElement;
-      const svg = img.nextElementSibling;
-      img.remove();
-      if (svg) svg.hidden = false;
-      if (stage) stage.classList.remove('is-loading');
-    }
-
-    // ---------- Equipo de cada ejercicio (para elegir la animación que lo muestra) ----------
-    const GIF_EQUIP_RULES = [
-      ['arnes', /arnés|arnes/],
-      ['tobillera', /tobillera/],
-      ['multipower', /multipower|smith/],
-      ['polea', /polea|cable|cuerda(?! con peso)/],
-      ['maquina', /máquina|maquina|prensa|contractora|peck deck|belt squat|péndulo|hack/],
-      ['kettlebell', /kettlebell|pesa rusa/],
-      ['mancuernas', /mancuerna/],
-      ['disco', /disco/],
-      ['banda', /banda|elástic/],
-      ['barra-z', /barra z|barra v/],
-      ['trap-bar', /trap bar|hexagonal/],
-      ['landmine', /landmine/],
-      ['barra', /barra|rack pull/],
-      ['balon', /balón|fitball/],
-      ['cajon', /cajón|caj[oó]n|step-up/],
-      ['trineo', /trineo/],
-      ['trx', /trx/]
-    ];
-    const GIF_EQUIP_LABEL = { multipower: 'multipower (Smith)', polea: 'polea', maquina: 'máquina', kettlebell: 'kettlebell', mancuernas: 'mancuernas', disco: 'disco',
-      banda: 'banda elástica', 'barra-z': 'barra Z o V', 'trap-bar': 'barra hexagonal', landmine: 'landmine', barra: 'barra', balon: 'balón', cajon: 'cajón', trineo: 'trineo', trx: 'TRX', arnes: 'arnés de cuello', tobillera: 'tobillera', libre: 'peso corporal' };
-    // Equipo que ya muestra cada animación base
-    const GIF_BASE_EQUIP = {
-      squat: 'barra', hack: 'maquina', frontraise: 'mancuernas', goblet: 'mancuernas', legpress: 'maquina', rdl: 'barra', hipthrust: 'barra', hamcurl: 'maquina',
-      nordic: 'libre', calf: 'mancuernas', seatedcalf: 'maquina', carry: 'mancuernas', hold: 'mancuernas', wrist: 'mancuernas', landmine: 'landmine', bench: 'barra',
-      pushup: 'cajon', seatedrow: 'maquina', dbrow: 'mancuernas', row: 'polea', floorpress: 'mancuernas', pulldown: 'polea', pullover: 'polea', latraise: 'mancuernas',
-      facepull: 'polea', revfly: 'mancuernas', extrot: 'polea', curl: 'mancuernas', triceps: 'polea', swing: 'mancuernas', jump: 'cajon', medball: 'balon',
-      lunge: 'mancuernas', splitlunge: 'mancuernas', stepup: 'cajon', lateral: 'libre', ohpress: 'mancuernas', french: 'mancuernas', deadlift: 'barra', quadext: 'maquina',
-      shrug: 'mancuernas', uprightrow: 'mancuernas', yraise: 'mancuernas', pallof: 'polea', plank: 'libre', crunch: 'polea', sideplank: 'libre', deadbug: 'libre',
-      sled: 'trineo', bike: 'maquina', run: 'libre', rower: 'maquina', mobility: 'libre', neck: 'libre', bandwalk: 'banda', adductor: 'maquina', pogo: 'libre'
-    };
-    function gifEquip(name) {
-      // Con alternativas ("con barra o mancuernas") manda la primera que aparece
-      const t = String(name || '').toLowerCase();
-      let best = null;
-      GIF_EQUIP_RULES.forEach(([id, re]) => {
-        const m = t.match(re);
-        if (m && (best === null || m.index < best.i)) best = { id, i: m.index };
-      });
-      return best ? best.id : 'libre';
-    }
-    // Equipo efectivo: si el nombre no dice ninguno, es el de la animación base
-    function gifEquipFor(key, name) {
-      const eq = gifEquip(name);
-      if (eq === 'libre' && !/peso corporal|sin peso/i.test(String(name))) return GIF_BASE_EQUIP[key] || 'libre';
-      return eq;
-    }
-    function gifEquipMismatch(key, name) {
-      const eq = gifEquipFor(key, name);
-      const base = GIF_BASE_EQUIP[key] || 'libre';
-      const same = eq === base || (eq === 'barra-z' && base === 'barra') || (eq === 'trap-bar' && base === 'barra' && key === 'deadlift') || eq === 'cajon' || eq === 'balon';
-      return same ? '' : eq;
-    }
     // =========================================================================
     // AYUDAS DEL ENTRENADOR: LENGUAJE SIMPLE, DESCANSOS A MEDIDA, AVISOS POR LESIÓN Y PESO POR MANO
     // =========================================================================
