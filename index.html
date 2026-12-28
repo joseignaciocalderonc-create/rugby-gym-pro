@@ -21978,7 +21978,7 @@
     .v56-optcalc b { color: var(--rp-accent); white-space: nowrap; }
     .v56-ov { position: fixed; inset: 0; z-index: 95; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
     .v56-ov.is-on { display: flex; }
-    .v56-sheet { width: 100%; max-width: 480px; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--rp-surface, var(--rp-well)); border: 1px solid var(--rp-line); }
+    .v56-sheet { width: 100%; max-width: 480px; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: linear-gradient(var(--rp-surface), var(--rp-surface)), var(--rp-bg); border: 1px solid var(--rp-line); }
     .v56-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .v56-top b { font-size: 16px; color: var(--rp-text); }
     .v56-x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--rp-well); color: var(--rp-muted); font-size: 16px; }
@@ -23162,6 +23162,7 @@
       if (!kg || !pend) return;
       pend.sets.forEach(i => setWeightFromInput(v56Slot, currentLogWeek, kg, i));
       v56Close();
+      try { if (typeof closeExerciseSheet === 'function') closeExerciseSheet(); } catch (e) {}
       showToast(`Listo: ${v56Fmt(kg)} kg`);
     }
     function v56Close() { const ov = document.getElementById('v56Calc'); if (ov) ov.classList.remove('is-on'); }
@@ -23179,6 +23180,351 @@
     }
     setTimeout(() => { v56KgOnly(); v56HeaderBtn(); v56Guide(); }, 600);
     window.addEventListener('load', () => setTimeout(() => { v56KgOnly(); v56HeaderBtn(); }, 1500));
+
+    // =====================================================================
+    // v57 · (1) Todos los ejercicios con video: se piden de a 4 al servidor (antes se perdían
+    //       desde el 5.º) y si un nombre no encuentra video se prueba un nombre más simple
+    //       y luego el movimiento genérico. (2) Más ejercicios para cambiar por grupo muscular.
+    // =====================================================================
+    const V57_GENERIC = {
+      squat: 'sentadilla con barra', goblet: 'sentadilla goblet', legpress: 'prensa de piernas', hack: 'sentadilla hack maquina',
+      quadext: 'extension de cuadriceps maquina', hamcurl: 'curl femoral maquina', nordic: 'curl nordico', calf: 'elevacion de talones gemelos',
+      seatedcalf: 'gemelos sentado maquina', pogo: 'pogo jumps saltos de tobillo', hipthrust: 'hip thrust', lunge: 'zancadas con mancuernas',
+      splitlunge: 'sentadilla bulgara', stepup: 'step up al cajon', lateral: 'zancada lateral', jump: 'salto al cajon', swing: 'swing con kettlebell',
+      deadlift: 'peso muerto', rdl: 'peso muerto rumano', sled: 'empuje de trineo', plank: 'plancha abdominal', sideplank: 'plancha lateral',
+      crunch: 'crunch en polea', pallof: 'pallof press', deadbug: 'dead bug ejercicio', medball: 'lanzamiento balon medicinal', landmine: 'press landmine',
+      ohpress: 'press militar', french: 'press frances', triceps: 'extension de triceps en polea', bench: 'press de banca', floorpress: 'floor press mancuernas',
+      pushup: 'flexiones de brazos', shrug: 'encogimientos de hombros', neck: 'ejercicios de cuello rugby', carry: 'paseo del granjero', hold: 'agarre isometrico mancuernas',
+      wrist: 'curl de muñeca', facepull: 'face pull', revfly: 'pajaros deltoides posterior', extrot: 'rotacion externa de hombro polea', yraise: 'y raise hombro',
+      latraise: 'elevaciones laterales', frontraise: 'elevaciones frontales', uprightrow: 'remo al menton', pulldown: 'jalon al pecho', pullover: 'pullover en polea',
+      row: 'remo en polea', dbrow: 'remo con mancuerna', seatedrow: 'remo sentado en polea', curl: 'curl de biceps', adductor: 'maquina de aductores',
+      bandwalk: 'caminata lateral con banda', bike: 'bicicleta estatica intervalos', rower: 'remo ergometro tecnica', run: 'intervalos de carrera', mobility: 'movilidad de cadera'
+    };
+    // El teléfono guarda hasta 900 videos (antes 400): alcanza para todas las alternativas
+    ytCachePut = function(map) {
+      try {
+        const c = ytCache(), now = Date.now();
+        Object.keys(map).forEach(k => { c[k.toLowerCase()] = Object.assign({ t: now }, map[k]); });
+        const keys = Object.keys(c).sort((a, b) => (c[b].t || 0) - (c[a].t || 0)).slice(0, 900);
+        const out = {}; keys.forEach(k => { out[k] = c[k]; });
+        localStorage.setItem(YT_CACHE_KEY, JSON.stringify(out));
+      } catch (e) {}
+    };
+    const V57_MISS_KEY = 'RGP_YT_MISS';
+    function v57Miss() { try { return JSON.parse(localStorage.getItem(V57_MISS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function v57MissPut(qs) {
+      try {
+        const m = v57Miss(), now = Date.now();
+        Object.keys(m).forEach(k => { if (now - m[k] > 864e5) delete m[k]; });
+        qs.forEach(q => { m[q.toLowerCase()] = now; });
+        localStorage.setItem(V57_MISS_KEY, JSON.stringify(m));
+      } catch (e) {}
+    }
+    // Nombre más simple: sin paréntesis, sin la segunda opción ("con barra o mancuernas" → "con barra") y sin adjetivos de ritmo
+    function v57Simple(name) {
+      let n = String(name || '').replace(/\(.*?\)/g, ' ').replace(/\s+o\s+.*$/i, '');
+      n = n.replace(/\b(explosiv[oa]s?|pesad[oa]s?|lig?er[oa]s?|livian[oa]s?|lent[oa]s?|controlad[oa]s?|r[aá]pid[oa]s?|con pausa.*|pausa.*|dinámic[oa]s?|reactiv[oa]s?|asistid[oa]s?|cortos?|cortas?)\b/gi, ' ');
+      n = n.replace(/\d+\s*(x|m|s|seg|min|%)\b\S*/gi, ' ').replace(/[^\p{L}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+      return n.split(' ').slice(0, 5).join(' ');
+    }
+    function v57Queries(name) {
+      const raw = String(name || '').trim();
+      const list = [ytQueryFor(raw)];
+      const s = v57Simple(raw);
+      if (s && s.length > 3) list.push(`como hacer ${s} tecnica correcta`);
+      let key = '';
+      try { key = resolveFigureKey(raw, ''); } catch (e) {}
+      if (key && V57_GENERIC[key]) list.push(`como hacer ${V57_GENERIC[key]} tecnica correcta`);
+      return list.filter((q, i) => list.findIndex(x => x.toLowerCase() === q.toLowerCase()) === i);
+    }
+    function v57CanAsk() {
+      let token = '';
+      try { token = typeof cloudLocal === 'function' ? (cloudLocal().token || '') : ''; } catch (e) {}
+      return typeof cloudUrl === 'function' && cloudUrl() && token && navigator.onLine !== false ? token : '';
+    }
+    // Pide al servidor de a 4 (su límite), dos tandas a la vez
+    async function v57Ask(qs, token) {
+      const found = {}, answered = new Set();
+      const chunks = []; for (let i = 0; i < qs.length; i += 4) chunks.push(qs.slice(i, i + 4));
+      for (let i = 0; i < chunks.length; i += 2) {
+        await Promise.all(chunks.slice(i, i + 2).map(async c => {
+          try {
+            const res = await cloudApi('videos', { token, q: c });
+            Object.keys(res.videos || {}).forEach(k => { answered.add(k.toLowerCase()); const v = res.videos[k]; if (v && v.ids && v.ids.length) found[k.toLowerCase()] = v; });
+          } catch (e) {}
+        }));
+      }
+      found.__answered = answered;
+      return found;
+    }
+    // Devuelve { nombre: info } probando cada nombre, luego el simple y luego el genérico
+    const v57Inflight = {};
+    async function v57Resolve(names) {
+      const out = {};
+      const items = [...new Set(names.map(n => String(n || '').trim()).filter(Boolean))].map(n => ({ n, qs: v57Queries(n) }));
+      let cache = ytCache();
+      items.forEach(it => { for (const q of it.qs) { const h = cache[q.toLowerCase()]; if (h && h.ids && h.ids.length) { out[it.n] = h; break; } } });
+      const token = v57CanAsk();
+      if (!token) return out;
+      const miss = v57Miss();
+      for (let level = 0; level < 3; level++) {
+        const pend = items.filter(it => !out[it.n] && it.qs[level] && !miss[it.qs[level].toLowerCase()]);
+        if (!pend.length) continue;
+        const qs = [...new Set(pend.map(it => it.qs[level]))];
+        const key = qs.join('|');
+        const found = await (v57Inflight[key] || (v57Inflight[key] = v57Ask(qs, token).finally(() => { delete v57Inflight[key]; })));
+        const put = {};
+        pend.forEach(it => {
+          const hit = found[it.qs[level].toLowerCase()];
+          if (hit) { out[it.n] = hit; put[it.qs[level]] = hit; if (level > 0) put[it.qs[0]] = hit; }
+        });
+        ytCachePut(put);
+        // Solo se anota como "sin video" lo que el servidor respondió vacío (no los cortes de señal)
+        v57MissPut(qs.filter(q => !found[q.toLowerCase()] && found.__answered && found.__answered.has(q.toLowerCase())));
+      }
+      return out;
+    }
+    // ---------- "Cómo se hace" ----------
+    loadModalVideos = async function(root) {
+      const boxes = [...(root || document).querySelectorAll('.yt-box')];
+      if (!boxes.length) return;
+      const names = boxes.map(b => b.dataset.name || '');
+      const cache = ytCache();
+      boxes.forEach(b => { const h = cache[String(b.dataset.q).toLowerCase()]; if (h && h.ids && h.ids.length) { ytRenderBox(b, h, 0); b.dataset.v57 = '1'; } });
+      const rest = boxes.filter(b => !b.dataset.v57);
+      if (!rest.length) return;
+      const got = await v57Resolve(rest.map(b => b.dataset.name || ''));
+      rest.forEach(b => { if (b.isConnected) ytRenderBox(b, got[b.dataset.name || ''] || null, 0); });
+    };
+    // Al elegir otro video de la lista se busca en el nombre con que se encontró
+    ytPick = function(btn, j) {
+      const box = btn.closest('.yt-box');
+      if (!box) return;
+      const c = ytCache();
+      let info = c[String(box.dataset.q).toLowerCase()];
+      if (!info) v57Queries(box.dataset.name).some(q => (info = c[q.toLowerCase()]));
+      ytRenderBox(box, info, j);
+    };
+    // ---------- Miniaturas en "Cambiar ejercicio" ----------
+    {
+      const swapThumbHtmlV57 = swapThumbHtml;
+      swapThumbHtml = function(name) {
+        // En los combinados se muestra el video del primer movimiento
+        let first = String(name || '');
+        try { const parts = getMovementParts(first); if (parts.length > 1) first = parts[0].name; } catch (e) {}
+        return swapThumbHtmlV57(first).replace('<span class="swap-vid"', `<span class="swap-vid" data-name="${escapeHtml(first)}"`);
+      };
+    }
+    loadSwapThumbs = async function(root) {
+      const els = [...(root || document).querySelectorAll('.swap-vid:not([data-done])')];
+      if (!els.length) return;
+      const paint = (el, info) => {
+        el.setAttribute('data-done', '1');
+        const id = info && info.ids && info.ids[0];
+        if (id) { el.dataset.id = id; el.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/mqdefault.jpg)`; el.classList.add('has-img'); }
+      };
+      const got = await v57Resolve(els.map(el => el.dataset.name || ''));
+      els.forEach(el => { if (el.isConnected) paint(el, got[el.dataset.name || ''] || null); });
+    };
+    // Los videos de la rutina de hoy se dejan listos en el teléfono (sirve sin señal en el gimnasio)
+    async function v57Prefetch() {
+      try {
+        const k = 'RGP_YT_PRE', today = new Date().toDateString();
+        if (localStorage.getItem(k) === today || !v57CanAsk()) return;
+        const pd = getPlanDay(currentLogDay);
+        if (!pd) return;
+        const names = [];
+        pd.slots.forEach(x => {
+          const slot = findSlot(x.slotId || x); if (!slot) return;
+          const v = getAdaptedVariant(slot, appState.selectedVariants[slot.slotId] || 0);
+          getMovementParts(v.nombre).forEach(p => names.push(String(p.name || '').replace(/\(.*?\)/g, '').trim()));
+        });
+        await v57Resolve(names);
+        localStorage.setItem(k, today);
+      } catch (e) {}
+    }
+    setTimeout(v57Prefetch, 9000);
+
+    // ---------- Más ejercicios por grupo muscular (se agregan al final: no cambia lo ya elegido) ----------
+    // [nombre, peso base kg (0 = peso corporal), cómo se hace, repeticiones propias (opcional)]
+    const V57_MORE = {
+      SQUAT: [
+        ['Sentadilla Frontal con Barra', 50, 'Barra sobre los hombros por delante, codos altos. Baja con el pecho arriba y sube empujando el suelo.', '6-8'],
+        ['Sentadilla Goblet con Kettlebell', 20, 'Pesa rusa pegada al pecho. Baja entre las rodillas con la espalda recta y sube.', '10'],
+        ['Sentadilla con Mancuernas a los Costados', 20, 'Una mancuerna en cada mano, brazos estirados. Baja hasta muslos paralelos y sube.', '10'],
+        ['Sentadilla a Cajón con Barra', 50, 'Baja hasta tocar el cajón sin dejarte caer y sube explosivo.', '6-8']],
+      HINGE: [
+        ['Peso Muerto con Barra Hexagonal (Trap Bar)', 80, 'Dentro de la barra, espalda recta. Empuja el suelo con las piernas y termina de pie apretando glúteos.', '5-6'],
+        ['Peso Muerto Sumo con Barra', 70, 'Pies anchos y puntas afuera, manos por dentro de las rodillas. Sube con la espalda recta.', '5-6'],
+        ['Good Morning con Barra Liviana', 30, 'Barra en la espalda, rodillas apenas dobladas. Lleva la cadera atrás con la espalda recta y vuelve.', '10'],
+        ['Puente de Glúteo con Barra en el Suelo', 60, 'Acostado, barra sobre la cadera (con protector). Sube la cadera y aprieta 1 segundo.', '10']],
+      UNILATERAL: [
+        ['Zancada Inversa con Mancuernas', 14, 'Da un paso atrás y baja la rodilla casi al suelo. Vuelve empujando con la pierna de adelante.', '8 por pierna'],
+        ['Subida al Cajón con Mancuernas (Step-Up)', 12, 'Pie completo sobre el cajón. Sube empujando con esa pierna, sin impulsarte con la de abajo.', '8 por pierna'],
+        ['Zancada Lateral con Mancuerna (Goblet)', 12, 'Mancuerna al pecho. Paso largo al lado, baja sobre esa pierna con la otra estirada.', '8 por lado'],
+        ['Sentadilla a Una Pierna a Banco', 0, 'De pie frente a un banco, una pierna adelante. Siéntate lento con una pierna y sube.', '6 por pierna']],
+      HAMCURL: [
+        ['Curl Femoral Tumbado en Máquina', 35, 'Boca abajo, rodillas fuera del borde. Lleva los talones al glúteo y baja en 3 segundos.', '10-12'],
+        ['Curl Femoral con Fitball', 0, 'Acostado, talones sobre el balón y cadera arriba. Acerca el balón doblando las rodillas.', '10-12'],
+        ['Curl Femoral Deslizante con Toalla', 0, 'Acostado, talones sobre una toalla en piso liso y cadera arriba. Recoge y estira lento.', '8-10'],
+        ['Curl Nórdico Asistido con Banda', 0, 'Rodillas en el suelo y pies sujetos. Déjate caer lento con una banda que te ayude desde arriba.', '5-6'],
+        ['Peso Muerto Rumano a Una Pierna con Mancuerna', 16, 'Una mancuerna en la mano contraria. Inclínate con la pierna de atrás recta y vuelve apretando glúteo.', '8 por pierna']],
+      QUAD_HAM: [
+        ['Sentadilla Hack + Curl Femoral Tumbado', 60, 'Haz la sentadilla hack y pasa sin descanso al curl femoral tumbado.'],
+        ['Zancada Inversa + Peso Muerto Rumano con Mancuernas', 14, 'Zancadas hacia atrás y luego, sin soltar las mancuernas, el peso muerto rumano.'],
+        ['Prensa de Piernas + Curl Femoral Sentado', 100, 'Prensa controlada y enseguida curl femoral sentado.']],
+      CALF: [
+        ['Gemelos a Una Pierna con Mancuerna en Escalón', 16, 'Punta del pie en el escalón. Sube alto, aguanta 1 segundo y baja hasta estirar.', '12 por pierna'],
+        ['Saltar la Cuerda', 0, 'Saltos cortos sobre la punta de los pies, rodillas apenas dobladas.', '45 s'],
+        ['Elevación de Tibiales contra la Pared', 0, 'Espalda en la pared y talones adelante. Sube las puntas de los pies y baja lento.', '15']],
+      PUSH: [
+        ['Press de Banca con Mancuernas', 24, 'Baja las mancuernas al costado del pecho con codos a 45° y empuja arriba.', '8-10'],
+        ['Press Inclinado con Mancuernas', 20, 'Banco a 30°. Baja al pecho alto y empuja juntando un poco las manos.', '8-10'],
+        ['Press de Pecho a Una Mano en Polea', 12, 'De espaldas a la polea, un pie adelante. Empuja al frente sin girar el tronco.', '10 por brazo'],
+        ['Flexiones con Banda Elástica', 0, 'Banda por la espalda sujeta en las manos. Flexión con el cuerpo recto.', '10-12']],
+      PULL_H: [
+        ['Remo con Barra Inclinado (Pendlay)', 50, 'Torso casi paralelo al suelo. Lleva la barra al abdomen y bájala al suelo en cada repetición.', '6-8'],
+        ['Remo en Máquina con Pecho Apoyado', 45, 'Pecho contra el respaldo. Tira los codos atrás y aprieta las escápulas.', '10-12'],
+        ['Remo Seal en Banco con Mancuernas', 20, 'Boca abajo en un banco alto. Sube las mancuernas a la cadera sin despegar el pecho.', '10']],
+      PULL_V: [
+        ['Jalón al Pecho con Agarre Cerrado (Triángulo)', 50, 'Pecho alto. Lleva el triángulo al esternón con los codos pegados.', '10-12'],
+        ['Jalón al Pecho con Agarre Supino', 45, 'Palmas hacia ti. Lleva la barra al pecho y sube lento.', '10-12'],
+        ['Dominadas con Agarre Neutro', 0, 'Palmas enfrentadas. Sube hasta pasar el mentón y baja completo.', '5-8']],
+      SHOULDER: [
+        ['Press de Hombros con Mancuernas Sentado', 16, 'Espalda apoyada. Empuja arriba sin chocar las mancuernas y baja a la altura de las orejas.', '8-10'],
+        ['Press Arnold Sentado', 12, 'Empieza con palmas hacia ti y gíralas mientras empujas arriba.', '10'],
+        ['Press Landmine a Una Mano Arrodillado', 15, 'Una rodilla en el suelo. Empuja la barra arriba y adelante.', '8 por brazo']],
+      REAR: [
+        ['Pájaros en Polea Cruzada', 5, 'Toma los cables cruzados y abre los brazos hacia atrás a la altura del hombro.', '15'],
+        ['Pájaros Boca Abajo en Banco Inclinado', 6, 'Pecho en el banco. Abre los brazos al costado con codos apenas doblados.', '15'],
+        ['Face Pull con Banda Elástica', 0, 'Banda a la altura de la cara. Tira hacia la frente separando las manos.', '15-20'],
+        ['W-Raise Boca Abajo en Banco Inclinado', 3, 'Codos doblados como una W. Sube los codos apretando las escápulas.', '12']],
+      TRAP: [
+        ['Encogimientos con Mancuernas', 26, 'Brazos estirados. Sube los hombros a las orejas, aguanta 1 segundo y baja lento.', '12'],
+        ['Encogimientos Boca Abajo en Banco Inclinado', 14, 'Pecho en el banco y brazos colgando. Junta las escápulas y sube los hombros.', '12']],
+      NECK: [
+        ['Isometría de Cuello con la Mano (4 Direcciones)', 0, 'Empuja la cabeza contra tu mano adelante, atrás y a cada lado, sin que se mueva.', '15 s por lado'],
+        ['Flexión de Cuello Acostado con Disco Liviano', 2.5, 'Boca arriba, cabeza fuera del banco y disco con toalla en la frente. Lleva el mentón al pecho lento.', '12'],
+        ['Extensión de Cuello Boca Abajo con Disco Liviano', 2.5, 'Boca abajo, cabeza fuera del banco y disco con toalla en la nuca. Sube hasta mirar al frente.', '12'],
+        ['Cuello Lateral con Banda Elástica', 0, 'Banda en la cabeza anclada al costado. Lleva la oreja al hombro contrario y vuelve lento.', '12 por lado'],
+        ['Arnés de Cuello (Extensión)', 5, 'Sentado e inclinado adelante con el arnés. Sube la cabeza lento y baja controlando.', '12-15']],
+      CORE: [
+        ['Plancha con Arrastre de Disco', 10, 'En plancha, arrastra un disco de un lado al otro sin girar la cadera.', '8 por lado'],
+        ['Leñador en Polea de Abajo hacia Arriba', 12, 'Gira el tronco llevando la cuerda desde la rodilla hasta arriba del hombro contrario.', '10 por lado'],
+        ['Posición de Barco (Hollow Hold)', 0, 'Boca arriba, espalda baja pegada al suelo. Sube piernas y hombros y aguanta.', '30 s'],
+        ['Plancha Lateral con Elevación de Cadera', 0, 'En plancha lateral, baja y sube la cadera controlando.', '10 por lado']],
+      CARRY: [
+        ['Paseo de Maleta a Una Mano (Suitcase Carry)', 24, 'Una mancuerna en una mano. Camina recto sin inclinarte hacia el peso.', '30 metros por lado'],
+        ['Paseo del Granjero con Barra Hexagonal', 80, 'Dentro de la barra. Camina erguido con pasos cortos y firmes.', '30 metros'],
+        ['Paseo con Kettlebells en Posición de Rack', 16, 'Pesas a la altura del pecho con codos abajo. Camina con el abdomen firme.', '30 metros']],
+      WRIST: [
+        ['Curl de Muñeca Invertido con Barra Z', 15, 'Antebrazos apoyados y palmas hacia abajo. Sube el dorso de la mano y baja lento.', '15'],
+        ['Colgarse de la Barra Fija (Agarre)', 0, 'Cuélgate con brazos estirados y aprieta fuerte la barra.', '30 s'],
+        ['Pinza con Discos (Plate Pinch)', 10, 'Dos discos juntos, lisos hacia afuera. Tómalos con los dedos y aguanta.', '20 s'],
+        ['Curl de Muñeca en Polea Baja', 10, 'Antebrazos sobre los muslos. Sube la muñeca contra la polea y baja lento.', '15'],
+        ['Curl Martillo Lento con Mancuernas', 12, 'Palmas enfrentadas. Sube en 2 segundos y baja en 3.', '10']],
+      ARMS: [
+        ['Curl con Barra Z + Press Francés con Barra Z', 25, 'Curl con la barra Z y, sin descanso, press francés acostado con la misma barra.'],
+        ['Curl en Polea Baja con Cuerda + Extensión de Tríceps en Polea Alta', 20, 'Curl con cuerda y enseguida extensión de tríceps en la polea de arriba.'],
+        ['Curl Concentrado + Patada de Tríceps con Mancuerna', 10, 'Curl sentado con el codo en el muslo y luego patada de tríceps con la misma mancuerna.'],
+        ['Curl en Máquina Scott + Fondos en Máquina', 25, 'Curl en la máquina Scott y pasa a los fondos en máquina sin descansar.']],
+      BICEPS: [
+        ['Curl Inclinado con Mancuernas', 10, 'Banco a 45°, brazos colgando. Sube sin adelantar los codos.', '10-12'],
+        ['Curl Bayesiano en Polea Baja', 8, 'De espaldas a la polea, brazo atrás. Dobla el codo sin moverlo hacia adelante.', '12 por brazo'],
+        ['Curl Martillo con Cuerda en Polea Baja', 20, 'Palmas enfrentadas. Sube la cuerda con los codos pegados.', '12'],
+        ['Curl Araña con Barra Z', 20, 'Pecho sobre un banco inclinado y brazos colgando. Sube la barra sin balancear.', '10-12']],
+      TRICEPS: [
+        ['Extensión de Tríceps sobre la Cabeza con Cuerda', 20, 'De espaldas a la polea. Estira los brazos arriba con los codos cerca de la cabeza.', '12'],
+        ['Press Francés con Mancuernas', 10, 'Acostado, palmas enfrentadas. Baja las mancuernas al lado de la cabeza y estira.', '10-12'],
+        ['Fondos entre Bancos', 0, 'Manos en un banco y pies en otro. Baja hasta 90° de codo y sube.', '10-12'],
+        ['Extensión de Tríceps con Barra V en Polea', 25, 'Codos pegados al cuerpo. Empuja abajo hasta estirar y sube lento.', '12']],
+      THROW: [
+        ['Lanzamiento de Balón Medicinal al Pecho contra Pared', 4, 'De frente a la pared. Lanza fuerte desde el pecho y recibe el rebote.', '8'],
+        ['Lanzamiento Rotacional de Balón Medicinal contra Pared', 4, 'De lado a la pared. Gira la cadera y lanza; el balón sale por la rotación.', '6 por lado'],
+        ['Golpe de Balón Medicinal al Suelo (Slam)', 6, 'Sube el balón sobre la cabeza y golpéalo fuerte contra el suelo.', '8'],
+        ['Pase de Balón Medicinal sobre la Cabeza', 3, 'Balón detrás de la cabeza. Lanza adelante con todo el cuerpo.', '8']],
+      POWER_HIP: [
+        ['Salto de Longitud a Pies Juntos', 0, 'Lleva los brazos atrás, salta lo más lejos posible y cae suave.', '5'],
+        ['Salto Vertical con Mancuernas Livianas', 8, 'Mancuernas a los costados. Salta lo más alto posible y cae suave.', '5'],
+        ['Swing con Kettlebell a Una Mano', 12, 'La fuerza viene de la cadera: empuja adelante y deja que la pesa suba sola.', '8 por lado']],
+      POWER_UPPER: [
+        ['Flexiones Explosivas', 0, 'Baja controlado y empuja tan fuerte que las manos se despeguen del suelo.', '5-6'],
+        ['Push Press con Mancuernas', 16, 'Dobla un poco las rodillas y empuja las mancuernas arriba con el impulso de las piernas.', '5'],
+        ['Cargada con Kettlebell a Una Mano', 12, 'Desde entre las piernas, lleva la pesa al hombro con un tirón de cadera.', '5 por lado']],
+      COND: [
+        ['AirBike (Intervalos)', 0, '15 segundos a fondo y 45 suave. Empuja y tira con brazos y piernas.', '10 rondas'],
+        ['Cuerdas de Batalla (Battle Ropes)', 0, 'Ondas fuertes y rápidas con ambos brazos, rodillas dobladas.', '8 rondas de 20 s'],
+        ['Burpees', 0, 'Al suelo, pecho abajo, vuelve a pararte y salta. Ritmo constante.', '6 rondas de 30 s'],
+        ['Sprints Cortos en Cancha', 0, 'Pique de 10 a 20 metros al máximo y vuelve caminando.', '8']],
+      ZONE2: [
+        ['Bicicleta Estática Suave', 0, 'Ritmo en que puedes conversar. Pedalea sin parar.', '20 min'],
+        ['Elíptica a Ritmo Suave', 0, 'Ritmo cómodo y constante, sin apoyarte en los brazos.', '20 min'],
+        ['Caminata Rápida en Cinta Inclinada', 0, 'Inclinación de 6 a 10% y paso firme sin tomarte de la baranda.', '20 min'],
+        ['Remo Ergómetro Suave', 0, 'Ritmo cómodo: piernas, tronco y brazos en ese orden.', '20 min'],
+        ['Trote Suave', 0, 'Trote en que puedes conversar sin ahogarte.', '20 min']],
+      MOBILITY: [
+        ['Estiramiento del Flexor de Cadera en Media Rodilla', 0, 'Una rodilla en el suelo. Aprieta el glúteo de atrás y lleva la cadera adelante.', '45 s por lado'],
+        ['Movilidad de Tobillo con Rodilla a la Pared', 0, 'Pie a un palmo de la pared. Lleva la rodilla a tocarla sin levantar el talón.', '10 por lado'],
+        ['Rotación Torácica Acostado de Lado (Libro Abierto)', 0, 'De lado con rodillas dobladas. Abre el brazo de arriba hacia atrás siguiéndolo con la vista.', '8 por lado'],
+        ['Sentadilla Profunda Sostenida con Apoyo', 0, 'Tómate de algo firme y baja a sentadilla profunda con talones abajo.', '45 s'],
+        ['Estiramiento de Isquios con Banda Acostado', 0, 'Boca arriba, banda en el pie. Sube la pierna estirada hasta sentir atrás del muslo.', '40 s por lado']],
+      HIP_ACT: [
+        ['Caminata Lateral con Banda (Monster Walk)', 0, 'Banda sobre las rodillas, semi sentadilla. Pasos al costado sin juntar los pies.', '12 por lado'],
+        ['Abducción de Cadera en Máquina', 30, 'Abre las piernas contra el peso y vuelve lento.', '15'],
+        ['Aducción de Cadera en Máquina', 30, 'Junta las piernas contra el peso y abre lento.', '15'],
+        ['Almeja con Banda (Clamshell)', 0, 'De lado con rodillas dobladas y banda arriba. Abre la rodilla de arriba sin girar la cadera.', '15 por lado'],
+        ['Plancha Copenhague con Rodilla Apoyada', 0, 'De lado, rodilla de arriba sobre un banco. Sube la cadera y aguanta.', '20 s por lado']]
+    };
+    // Gestos de los ejercicios nuevos (para el semáforo de dolor por zona)
+    FIGURE_RULES.unshift(
+      ['mobility', ['sentadilla profunda sostenida']],
+      ['rdl', ['good morning']],
+      ['pogo', ['saltar la cuerda']],
+      ['calf', ['tibiales']],
+      ['pulldown', ['dominadas']],
+      ['yraise', ['w-raise']],
+      ['pallof', ['leñador']],
+      ['plank', ['hollow', 'posición de barco']],
+      ['carry', ['posición de rack']],
+      ['hold', ['colgarse de la barra']],
+      ['swing', ['cargada con kettlebell']],
+      ['jump', ['burpee']],
+      ['medball', ['cuerdas de batalla']],
+      ['bike', ['elíptica']],
+      ['run', ['trote']],
+      ['adductor', ['aducción de cadera']],
+      ['bandwalk', ['abducción de cadera', 'almeja']],
+      ['ohpress', ['press de hombros', 'press arnold']]
+    );
+    const v57Done = new WeakSet();
+    function v57Expand() {
+      ['forward', 'back'].forEach(role => {
+        (EXERCISES_BY_ROLE[role] || []).forEach(slot => {
+          if (v57Done.has(slot)) return;
+          v57Done.add(slot);
+          const cat = getExtraCategory(slot);
+          const list = V57_MORE[cat];
+          const pool = EXTRA_POOL[cat] || {};
+          if (!list) return;
+          const base = slot.variants[0];
+          const have = slot.variants.map(v => v.nombre.toLowerCase());
+          list.forEach(item => {
+            if (have.includes(item[0].toLowerCase())) return;
+            have.push(item[0].toLowerCase());
+            slot.variants.push(Object.assign({}, base, {
+              tipo: `Alternativa ${slot.variants.length}`,
+              nombre: item[0], peso: item[1],
+              reps: item[3] || extraReps(base.reps, item[0]),
+              tecnica: item[2],
+              hombro: pool.care || base.hombro,
+              rugby: pool.rugby || base.rugby,
+              prog: item[1] > 0 ? base.prog : 'Suma repeticiones o segundos antes de agregar peso.'
+            }));
+          });
+        });
+      });
+    }
+    try { v57Expand(); } catch (e) { console.error(e); }
 
 </script>
 <script>
