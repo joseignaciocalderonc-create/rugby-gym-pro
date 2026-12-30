@@ -1,5 +1,5 @@
 // Rugby Gym Pro: guarda la app para que funcione sin internet
-const CACHE = 'rugby-gym-pro-202612281626';
+const CACHE = 'rugby-gym-pro-202612300953';
 const FILES = ['./', './index.html', './servidor-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -44,7 +44,7 @@ self.addEventListener('push', e => {
     // Si estás usando la app en ese momento, no interrumpe (salvo el aviso de prueba)
     if (d.tipo !== 'prueba' && list.some(c => c.visibilityState === 'visible' && c.focused)) return;
     return self.registration.showNotification(d.title || 'Rugby Gym Pro', {
-      body: d.body || '', icon: './icon-192.png', tag: d.tipo === 'prueba' ? 'rgp-prueba' : 'rgp-pendiente', renotify: true, data: d,
+      body: d.body || '', icon: './icon-192.png', tag: d.tipo === 'prueba' ? 'rgp-prueba' : d.tipo === 'semana' ? 'rgp-semana' : 'rgp-pendiente', renotify: true, data: d,
       actions: d.k ? [{ action: 'hoyno', title: 'Hoy no' }, { action: 'abrir', title: 'Abrir rutina' }] : []
     });
   }));
@@ -56,9 +56,10 @@ self.addEventListener('notificationclick', e => {
     if (d.srv && d.k) e.waitUntil(fetch(d.srv, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'pushMute', k: d.k }) }).catch(() => {}));
     return;
   }
-  const url = new URL('./?ir=rutina', self.registration.scope).href;
+  const ir = d.ir === 'semana' ? 'semana' : 'rutina';
+  const url = new URL('./?ir=' + ir, self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { if ('focus' in c) { c.postMessage({ ir: 'rutina' }); return c.focus(); } }
+    for (const c of list) { if ('focus' in c) { c.postMessage({ ir }); return c.focus(); } }
     return self.clients.openWindow(url);
   }));
 });

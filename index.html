@@ -21993,6 +21993,20 @@
     .v56-use:disabled { opacity: .5; }
     .v56-note { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--rp-muted); }
 
+    /* ===== v58 · día extra ===== */
+    .ds-opt.v58-opt { border-style: dashed; border-color: var(--rp-accent-line); }
+    .ds-opt.v58-opt b { color: var(--rp-accent); }
+    #logDayGrid .day-chip.v58-chip:not(.is-active) { border-style: dashed; }
+
+    /* ===== v59 · días de la semana ===== */
+    .v59-n, .v59-wd { display: grid; gap: 8px; margin-bottom: 12px; }
+    .v59-n { grid-template-columns: repeat(5, 1fr); }
+    .v59-wd { grid-template-columns: repeat(7, 1fr); }
+    .v59-n button, .v59-wd button { min-height: 46px; border-radius: 14px; border: 1px solid var(--rp-line); background: var(--rp-well); color: var(--rp-text); font-weight: 800; font-size: 16px; }
+    .v59-wd button { min-height: 40px; font-size: 14px; }
+    .v59-n button.is-on, .v59-wd button.is-on { background: var(--rp-accent); border-color: var(--rp-accent); color: var(--rp-ink); }
+    .v59-note { margin: 0 0 14px; font-size: 13px; line-height: 1.45; color: var(--rp-muted); }
+
 </style>
 <script id="v50js">
     // =====================================================================
@@ -22546,11 +22560,11 @@
       const c = (appState.dayClosed || {})[k.dk];
       if (rows.length) {
         const vol = rows.reduce((a, it) => a + (it.vol || 0), 0);
-        parts.push(`<div class="v52-block"><p class="v52-h">🏋️ Gimnasio${c && c.code ? ` · ${escapeHtml(c.code)}` : ''}${c && c.estado === 'Parcial' ? ' · a medias' : ''}</p>
+        parts.push(`<div class="v52-block"><p class="v52-h">🏋️ Gimnasio${c && c.code ? ` · ${escapeHtml(typeof v58Lbl === 'function' ? v58Lbl(c, k) : c.code)}` : ''}${c && c.estado === 'Parcial' ? ' · a medias' : ''}</p>
           <p class="v52-sub">${rows.length} ejercicios${vol ? ` · ${Math.round(vol).toLocaleString('es-CL')} kg movidos` : ''}${c && c.dur ? ` · ⏱ ${c.dur} min` : ''}</p>
           <ol class="cal-rt">${rows.map(it => `<li><b>${escapeHtml(String(it.n || '').split('(')[0].trim())}</b><span>${it.d}/${it.t} series${it.kg ? ` · ${String(it.kg).replace('.', ',')} kg` : ''}</span></li>`).join('')}</ol></div>`);
       } else if (c && (c.estado === 'Realizado' || c.estado === 'Parcial')) {
-        parts.push(`<div class="v52-block"><p class="v52-h">🏋️ Gimnasio${c.code ? ` · ${escapeHtml(c.code)}` : ''}${c.estado === 'Parcial' ? ' · a medias' : ''}</p><p class="v52-sub">Marcado como hecho${c.dur ? ` · ⏱ ${c.dur} min` : ''}, sin series anotadas.</p></div>`);
+        parts.push(`<div class="v52-block"><p class="v52-h">🏋️ Gimnasio${c.code ? ` · ${escapeHtml(typeof v58Lbl === 'function' ? v58Lbl(c, k) : c.code)}` : ''}${c.estado === 'Parcial' ? ' · a medias' : ''}</p><p class="v52-sub">Marcado como hecho${c.dur ? ` · ⏱ ${c.dur} min` : ''}, sin series anotadas.</p></div>`);
       }
       try {
         const f = kcField(k.dk);
@@ -22611,7 +22625,7 @@
         if (Object.values((appState.history || {})[dateKey()] || {}).some(it => it && it.d > 0)) return;
         appState.v52Auto = dateKey();
         const ymd = d => `${k.y}-${String(k.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const miss = k.week.find(c => c.dayNumber < k.today && dsIsGym(c) && (c.estado === 'Pendiente' || (c.estado === 'No realizado' && !c.swapTo)) && dsAfterStart(k, c.dayNumber)
+        const miss = k.week.find(c => c.dayNumber < k.today && dsIsGym(c) && !c.v58 && (c.estado === 'Pendiente' || (c.estado === 'No realizado' && !c.swapTo)) && dsAfterStart(k, c.dayNumber)
           && !Object.values((appState.history || {})[ymd(c.dayNumber)] || {}).some(it => it && it.d > 0));
         if (!miss) { saveState(false); return; }
         // Si hoy ya tiene su propia rutina pendiente, la atrasada va primero y todo se corre un día
@@ -23525,6 +23539,334 @@
       });
     }
     try { v57Expand(); } catch (e) { console.error(e); }
+
+    // =====================================================================
+    // v58 · Día extra: si vas más días de los que marcaste, la app arma un día con lo que
+    //       no cabe en tu semana (hombros, brazos, rodilla, manguito…) en vez de repetir.
+    // =====================================================================
+    function v58Slots() {
+      const n = getGymWeekdays().length;
+      if (n >= 6) return [];
+      const base = WEEK_PLANS[n] || WEEK_PLANS[4];
+      const used = new Set(base.flatMap(k => TRAINING_BLOCKS[k].slots));
+      const db = getActiveExerciseDB();
+      const order = [...new Set([5, 6, 7].filter(x => x > n).flatMap(x => WEEK_PLANS[x].flatMap(k => TRAINING_BLOCKS[k].slots)))];
+      const pool = order.filter(id => !used.has(id) && !(window.v59Placed && window.v59Placed.has(id))).map(id => db.find(s => s.slotId === id)).filter(Boolean);
+      const ids = new Set(pool.map(s => s.slotId));
+      const partnerOf = {}; Object.keys(SUPERSET_PAIRS).forEach(a => { partnerOf[SUPERSET_PAIRS[a]] = a; });
+      const out = [];
+      pool.forEach(s => {
+        if (out.includes(s)) return;
+        if (partnerOf[s.slotId] && ids.has(partnerOf[s.slotId])) return;   // la B va justo después de su A
+        if (out.length >= 7) return;
+        out.push(s);
+        const b = SUPERSET_PAIRS[s.slotId];
+        if (b && ids.has(b)) out.push(pool.find(x => x.slotId === b));
+      });
+      return out;
+    }
+    function v58Names(slots) {
+      return [...new Set(slots.map(s => String(s.bloque || '').replace(/^Bloque\s*\d+\s*:\s*/i, '').split('(')[0].trim()).filter(Boolean))];
+    }
+    function v58Day(plan) {
+      const slots = v58Slots();
+      if (!slots.length) return null;
+      const code = `Día ${plan.length + 1}`;
+      const ordenes = {}; let n = 0;
+      slots.forEach((s, i) => {
+        const prev = slots[i - 1];
+        if (prev && SUPERSET_PAIRS[prev.slotId] === s.slotId) ordenes[s.slotId] = `${n}B`;
+        else { n++; const next = slots[i + 1]; ordenes[s.slotId] = (next && SUPERSET_PAIRS[s.slotId] === next.slotId) ? `${n}A` : `${n}`; }
+      });
+      const totalMin = Math.max(20, Math.round((10 * 60 + slots.reduce((a, s) => a + estimateSlotSeconds(s), 0)) / 300) * 5);
+      const names = v58Names(slots);
+      return {
+        code, index: plan.length, blockKey: 'EXTRA', extra: true,
+        name: 'Día extra', title: 'Día extra: lo que no cabe en tu semana',
+        focus: `Completa lo que tus ${plan.length} días no alcanzan: ${names.slice(0, 4).join(', ').toLowerCase()}.`,
+        shortSub: 'Día extra', calendarLabel: `${code} - Día extra`,
+        time: formatMinutes(totalMin), minutes: totalMin, weekday: null, slots, ordenes
+      };
+    }
+    function v58On() { try { return !!appState && appState.v58Extra === dateKey(); } catch (e) { return false; } }
+    {
+      const getWeekPlanV58 = getWeekPlan;
+      getWeekPlan = function() {
+        const plan = getWeekPlanV58.apply(this, arguments);
+        if (!v58On()) return plan;
+        const x = v58Day(plan);
+        if (x) plan.push(x);
+        return plan;
+      };
+    }
+    // El día extra se ve como "Extra" en los días de la Rutina
+    {
+      const renderLogSelectorsV58 = renderLogSelectors;
+      renderLogSelectors = function() {
+        const r = renderLogSelectorsV58.apply(this, arguments);
+        try {
+          const x = getWeekPlan().find(d => d.extra);
+          const btn = x && document.querySelector(`#logDayGrid button[onclick="selectLogDay('${x.code}')"]`);
+          if (btn) {
+            btn.classList.add('v58-chip');
+            const num = btn.querySelector('.day-chip-num'); if (num) num.textContent = 'Extra';
+            const wd = btn.querySelector('.day-chip-wd'); if (wd) wd.textContent = '⭐';
+          }
+        } catch (e) {}
+        return r;
+      };
+    }
+    // En "¿Qué rutina haces hoy?": la opción Día extra
+    {
+      const dsOpenV58 = dsOpen;
+      dsOpen = function() {
+        const r = dsOpenV58.apply(this, arguments);
+        try {
+          const list = document.querySelector('#dsSheet .ds-list');
+          if (!list) return r;
+          if (v58On()) return r;
+          // Primero lo planificado: el día extra aparece cuando ya cumpliste tus días de la semana
+          const k = dsCtx();
+          if (k.week.some(c => dsPending(c) && !c.v58)) return r;
+          const slots = v58Slots();
+          if (!slots.length) return r;
+          const n = getGymWeekdays().length;
+          const names = v58Names(slots).slice(0, 3).join(', ').toLowerCase();
+          list.insertAdjacentHTML('beforeend', `<button type="button" class="ds-opt v58-opt" onclick="v58Start()"><b>⭐ Día extra</b><small>Lo que no cabe en tus ${n} días: ${escapeHtml(names)}</small></button>`);
+        } catch (e) {}
+        return r;
+      };
+    }
+    function v58Start() {
+      try {
+        appState.v58Extra = dateKey();
+        const x = getWeekPlan().find(d => d.extra);
+        if (!x) { appState.v58Extra = ''; showToast('Con tus días ya entrenas todo'); return; }
+        dsMakeToday(x.calendarLabel, 0);
+        const k = dsCtx();
+        if (k.T) { k.T.v58 = 1; k.T.nota = 'Día extra'; }
+        currentLogDay = x.code; currentRoutineDay = x.code;
+        appState.dsLast = { date: dateKey(), msg: 'Hoy haces un Día extra con lo que no cabe en tu semana' };
+        saveState(true);
+        dsSnack(appState.dsLast.msg + '.');
+        try { switchTab('bitacora'); } catch (e) {}
+        dsRefresh();
+      } catch (e) { console.error(e); showToast('No se pudo armar el día extra'); }
+    }
+    // Un día extra que quedó sin hacer (de un día anterior) vuelve a ser descanso
+    function v58Clean() {
+      try {
+        if (!appState || !Array.isArray(appState.calendar)) return;
+        const k = dsCtx(); let ch = false;
+        k.cal.forEach(c => {
+          if (!c.v58 || c.dayNumber >= k.today || ['Realizado', 'Parcial'].includes(c.estado)) return;
+          c.rutina = 'Descanso / Recuperación'; c.estado = 'Descanso Programado'; c.manguito = 'No aplica'; c.nota = ''; delete c.v58; ch = true;
+        });
+        if (appState.v58Extra && appState.v58Extra !== dateKey()) { appState.v58Extra = ''; ch = true; }
+        if (ch) saveState(false);
+      } catch (e) {}
+    }
+    window.addEventListener('load', () => setTimeout(v58Clean, 2000));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) v58Clean(); });
+
+    // Nombre visible del día extra (en el día pasado del calendario y en la Rutina)
+    function v58Lbl(c, k) {
+      try { if (c.extra || (k && k.item && /Día extra/.test(k.item.rutina || ''))) return 'Día extra'; } catch (e) {}
+      return c.code;
+    }
+    {
+      const saveCloseDayV58 = saveCloseDay;
+      saveCloseDay = function() {
+        const wasExtra = (() => { try { const d = getWeekPlan().find(x => x.code === currentLogDay); return !!(d && d.extra); } catch (e) { return false; } })();
+        const r = saveCloseDayV58.apply(this, arguments);
+        try { if (wasExtra) { const c = (appState.dayClosed || {})[dateKey()]; if (c) { c.extra = 1; saveState(false); } } } catch (e) {}
+        return r;
+      };
+      const renderBitacoraV58 = renderBitacora;
+      renderBitacora = function() {
+        const r = renderBitacoraV58.apply(this, arguments);
+        try {
+          const d = getWeekPlan().find(x => x.code === currentLogDay);
+          if (d && d.extra) {
+            const re = new RegExp('\\b' + d.code + '\\b', 'g');
+            const box = document.getElementById('tab-bitacora');
+            const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+            const hits = []; let t; while ((t = w.nextNode())) { if (re.test(t.nodeValue) && !t.parentElement.closest('#logDayGrid')) hits.push(t); re.lastIndex = 0; }
+            hits.forEach(t => { t.nodeValue = t.nodeValue.replace(re, 'Día extra'); });
+          }
+        } catch (e) {}
+        return r;
+      };
+    }
+
+    // =====================================================================
+    // v59 · (1) Con menos de 5 días, la armadura (manguito, hombros, brazos, antebrazo,
+    //       rodilla) entra dentro de tus días: hasta 2 bloques cortos por día, rotando cada semana.
+    //       (2) Domingo 22:00: "¿Cuántos días vas esta semana?" (aviso + tarjeta en Inicio).
+    // =====================================================================
+    const V59_PRIORITY = ['R_02', 'D4_05', 'D3_05', 'D4_03', 'D3_07', 'D4_06', 'D4_02', 'D4_04', 'D3_06'];
+    const V59_UPPER = ['SHOULDER', 'REAR', 'BICEPS', 'TRICEPS', 'ARMS', 'WRIST', 'PUSH', 'PULL_H', 'PULL_V', 'TRAP', 'NECK'];
+    function v59WeekNo() { try { return Math.floor(cyMonday().getTime() / (7 * 864e5)); } catch (e) { return 0; } }
+    // Bloques de armadura de esta semana (solo depende de tus días y de la semana)
+    function v59Units(n) {
+      if (!n || n >= 5) return [];
+      const base = WEEK_PLANS[n] || WEEK_PLANS[4];
+      const used = new Set(base.flatMap(k => TRAINING_BLOCKS[k].slots));
+      const db = getActiveExerciseDB();
+      const armor = [...new Set(V59_PRIORITY.concat(TRAINING_BLOCKS.ARMOR6.slots, TRAINING_BLOCKS.GLOBAL5.slots.filter(id => id !== 'D4_01' && id !== 'D4_08')))];
+      const partnerOf = {}; Object.keys(SUPERSET_PAIRS).forEach(a => { partnerOf[SUPERSET_PAIRS[a]] = a; });
+      const units = [];
+      armor.forEach(id => {
+        if (used.has(id) || partnerOf[id]) return;
+        const s = db.find(x => x.slotId === id); if (!s) return;
+        const u = [s]; const b = SUPERSET_PAIRS[id];
+        if (b && !used.has(b)) { const sb = db.find(x => x.slotId === b); if (sb) u.push(sb); }
+        units.push(u);
+      });
+      if (!units.length) return [];
+      const per = Math.min(units.length, n * 2);
+      // El primero (manguito rotador) va siempre; el resto rota semana a semana
+      const first = units[0], rest = units.slice(1);
+      const off = rest.length ? (v59WeekNo() * Math.max(1, per - 1)) % rest.length : 0;
+      const rot = rest.slice(off).concat(rest.slice(0, off));
+      return [first].concat(rot).slice(0, per);
+    }
+    var v59Placed = new Set(); let v59InPlan = 0;
+    function v59Renumber(d) {
+      const ordenes = {}; let n = 0;
+      d.slots.forEach((s, i) => {
+        const prev = d.slots[i - 1];
+        if (prev && SUPERSET_PAIRS[prev.slotId] === s.slotId) ordenes[s.slotId] = `${n}B`;
+        else { n++; const next = d.slots[i + 1]; ordenes[s.slotId] = (next && SUPERSET_PAIRS[s.slotId] === next.slotId) ? `${n}A` : `${n}`; }
+      });
+      d.ordenes = ordenes;
+      const totalMin = Math.max(20, Math.round((10 * 60 + d.slots.reduce((a, s) => a + estimateSlotSeconds(s), 0)) / 300) * 5);
+      d.minutes = totalMin; d.time = formatMinutes(totalMin);
+    }
+    {
+      const getWeekPlanV59 = getWeekPlan;
+      getWeekPlan = function() {
+        v59InPlan++;
+        let plan;
+        try { plan = getWeekPlanV59.apply(this, arguments); } finally { v59InPlan--; }
+        try {
+          const days = plan.filter(d => !d.extra);
+          const units = v59Units(days.length);
+          if (!units.length) return plan;
+          const type = d => /LOWER|LEGS/.test(d.blockKey) ? 'lower' : /UPPER/.test(d.blockKey) ? 'upper' : 'mixed';
+          const added = new Map(days.map(d => [d, 0]));
+          const mins = new Map(days.map(d => [d, d.minutes || 60]));
+          const has = new Set(days.flatMap(d => d.slots.map(s => s.slotId)));
+          units.forEach(u => {
+            if (u.some(s => has.has(s.slotId))) return;
+            const want = V59_UPPER.includes(getExtraCategory(u[0])) || u[0].slotId === 'R_02' ? 'upper' : 'lower';
+            const um = u.reduce((a, s) => a + estimateSlotSeconds(s) / 60, 0);
+            // Hasta 2 bloques por día y sin pasar de ~1 h 40 min
+            const pick = days.filter(d => added.get(d) < 2 && mins.get(d) + um <= 100).sort((a, b) => {
+              const sa = (type(a) === want ? 0 : type(a) === 'mixed' ? 1 : 2) * 10 + added.get(a);
+              const sb = (type(b) === want ? 0 : type(b) === 'mixed' ? 1 : 2) * 10 + added.get(b);
+              return sa - sb;
+            })[0];
+            if (!pick) return;
+            // Antes del cardio o la movilidad final
+            let at = pick.slots.length;
+            while (at > 0 && ['COND', 'ZONE2', 'MOBILITY'].includes(getExtraCategory(pick.slots[at - 1]))) at--;
+            pick.slots.splice(at, 0, ...u);
+            u.forEach(s => has.add(s.slotId));
+            added.set(pick, added.get(pick) + 1);
+            mins.set(pick, mins.get(pick) + um);
+            pick.armor = (pick.armor || []).concat(u.map(s => s.slotId));
+          });
+          days.forEach(d => { if (added.get(d)) v59Renumber(d); });
+          v59Placed = new Set(days.flatMap(d => d.armor || []));
+          // El día extra solo con lo que no entró esta semana
+          plan.filter(d => d.extra).forEach(d => { d.slots = d.slots.filter(s => !has.has(s.slotId)); v59Renumber(d); });
+          for (let i = plan.length - 1; i >= 0; i--) if (plan[i].extra && !plan[i].slots.length) plan.splice(i, 1);
+        } catch (e) { console.error(e); }
+        return plan;
+      };
+    }
+    {
+      const v58SlotsV59 = v58Slots;
+      v58Slots = function() { if (!v59InPlan) { try { getWeekPlan(); } catch (e) {} } return v58SlotsV59.apply(this, arguments); };
+    }
+
+    // ---------- ¿Cuántos días vas esta semana? ----------
+    // Semana que se planifica: desde el domingo a las 18:00 cuenta la que empieza el lunes
+    function v59PlanWeek() {
+      const now = new Date();
+      const d = new Date(now.getTime());
+      if (now.getDay() === 0 && now.getHours() >= 18) d.setDate(d.getDate() + 1);
+      return dateKey(cyMonday(d));
+    }
+    function v59Due() {
+      try {
+        const now = new Date(), wd = now.getDay();
+        if (!appState || !appState.userData) return false;
+        if (appState.v59Week === v59PlanWeek()) return false;
+        return (wd === 0 && now.getHours() >= 18) || wd === 1;   // domingo en la tarde o lunes
+      } catch (e) { return false; }
+    }
+    const V59_PRESET = { 1: [3], 2: [2, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
+    let v59Sel = [];
+    function v59Open() {
+      v59Sel = getGymWeekdays().slice();
+      let ov = document.getElementById('v59Week');
+      if (!ov) {
+        ov = document.createElement('div'); ov.id = 'v59Week'; ov.className = 'v56-ov';
+        ov.addEventListener('click', e => { if (e.target === ov) v59Close(); });
+        document.body.appendChild(ov);
+      }
+      ov.classList.add('is-on');
+      v59Draw();
+    }
+    function v59Draw() {
+      const ov = document.getElementById('v59Week'); if (!ov) return;
+      const n = v59Sel.length;
+      const L = ['', 'L', 'M', 'M', 'J', 'V', 'S', 'D'];
+      ov.innerHTML = `<div class="v56-sheet" role="dialog" aria-modal="true" aria-labelledby="v59T">
+        <div class="v56-top"><b id="v59T">¿Cuántos días vas esta semana?</b><button type="button" class="v56-x" onclick="v59Close()" aria-label="Cerrar">✕</button></div>
+        <div class="v59-n">${[2, 3, 4, 5, 6].map(x => `<button type="button" class="${x === n ? 'is-on' : ''}" onclick="v59Preset(${x})">${x}</button>`).join('')}</div>
+        <div class="v59-wd">${[1, 2, 3, 4, 5, 6, 7].map(i => `<button type="button" class="${v59Sel.includes(i) ? 'is-on' : ''}" onclick="v59Tog(${i})" aria-pressed="${v59Sel.includes(i)}">${L[i]}</button>`).join('')}</div>
+        <p class="v59-note">${n < 5 ? `🛡️ Con ${n} ${n === 1 ? 'día' : 'días'}, la armadura (manguito, hombros, brazos y rodilla) va dentro de tus rutinas y se alterna cada semana.` : 'Con 5 o más días, la armadura tiene sus propios días.'}</p>
+        <button type="button" class="mj-btn v56-use" onclick="v59Save()" ${n ? '' : 'disabled'}>Listo: ${n} ${n === 1 ? 'día' : 'días'}</button>
+      </div>`;
+    }
+    function v59Preset(x) { v59Sel = (V59_PRESET[x] || []).slice(); v59Draw(); }
+    function v59Tog(i) { v59Sel = v59Sel.includes(i) ? v59Sel.filter(x => x !== i) : v59Sel.concat(i).sort((a, b) => a - b); v59Draw(); }
+    function v59Close() { const ov = document.getElementById('v59Week'); if (ov) ov.classList.remove('is-on'); }
+    function v59Save() {
+      if (!v59Sel.length) return;
+      const changed = JSON.stringify(v59Sel) !== JSON.stringify(getGymWeekdays());
+      appState.v59Week = v59PlanWeek();
+      if (changed) { appState.userData.diasSemanaGym = v59Sel.slice(); applyTrainingDaysChange(); }
+      else saveState(false);
+      v59Close();
+      try { if (typeof v55Sync === 'function') v55Sync(true); } catch (e) {}
+      try { mjRefresh(); } catch (e) {}
+      showToast(`📅 Esta semana: ${v59Sel.length} ${v59Sel.length === 1 ? 'día' : 'días'}`);
+    }
+    // Tarjeta en Inicio (domingo en la tarde y lunes, si aún no lo eliges)
+    if (typeof mjHomeHtml === 'function') {
+      const mjHomeHtmlV59 = mjHomeHtml;
+      mjHomeHtml = function() {
+        let h = mjHomeHtmlV59.apply(this, arguments);
+        try {
+          if (v59Due()) {
+            const n = getGymWeekdays().length;
+            h = `<div class="mj-ask"><b>📅 ¿Cuántos días vas esta semana?</b><span>Ahora tienes ${n}. Elige los que de verdad puedes y la app arma la semana.</span>
+              <div class="mj-row2"><button type="button" class="mj-btn" onclick="v59Open()">Elegir días</button><button type="button" class="mj-btn is-sec" onclick="v59Keep()">Sigo con ${n}</button></div></div>` + h;
+          }
+        } catch (e) {}
+        return h;
+      };
+    }
+    function v59Keep() { appState.v59Week = v59PlanWeek(); saveState(false); try { mjRefresh(); } catch (e) {} }
+    // Al tocar el aviso del domingo
+    try {
+      if (/[?&]ir=semana/.test(location.search)) { setTimeout(() => { try { switchTab('inicio'); } catch (e) {} v59Open(); }, 1400); history.replaceState(null, '', location.pathname + location.hash); }
+      if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ir === 'semana') v59Open(); });
+    } catch (e) {}
 
 </script>
 <script>
